@@ -1,0 +1,8 @@
+# Shown publicly on the privacy and legal pages. Name and Email are required, Address is optional.
+# Support is the address on the help page; without it the help page uses Email.
+# Write after the colon, then run: python3 build.py
+# Spell the email out with "at" and "dot", so the address never stands whole in the repo.
+Name: Linus and Jens Kleesiek
+Address: 
+Email: barista at roastfolio dot coffee
+Support: support at roastfolio dot coffee
