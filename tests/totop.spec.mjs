@@ -52,7 +52,9 @@ test('home: the flight is one smooth glide, and no app screen fades in on the wa
   expect(ys.length, 'the page jumped instead of flying').toBeGreaterThan(2);
   expect(ts.at(-1) - ts[0], 'the flight was over in a blink').toBeGreaterThanOrEqual(150);
   for (let i = 1; i < ys.length; i++) expect(ys[i], `turned back down at step ${i}`).toBeLessThanOrEqual(ys[i - 1] + 1);
-  expect(ys[0]).toBeLessThan(start);
+  // (The first event may still report the starting point; the flight then goes up from there.)
+  expect(ys[0]).toBeLessThanOrEqual(start);
+  expect(ys.at(-1)).toBeLessThan(start);
   expect(on, 'an app screen faded in during the flight').toBe(0);
   // Landed: snapping back on, nothing pinned showing, focus at the top for the keyboard.
   await expect(page.locator('html')).not.toHaveClass(/\bflying\b|\bfree\b/);
