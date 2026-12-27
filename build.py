@@ -61,8 +61,6 @@ h1{font-size:clamp(1.9rem,7vw,2.7rem);line-height:1.15;margin:0 0 1rem;text-wrap
 h2{font-size:1.25rem;margin:2.2rem 0 .4rem}
 p{margin:0 0 1rem}
 .hero{text-align:center;padding:1rem 0 .5rem}
-.hero img{width:9rem;height:9rem;border-radius:2.1rem;box-shadow:0 .8rem 2rem rgba(36,19,11,.28)}
-.hero h1{margin-top:1.4rem}
 .hero .sub{font-size:1.25rem;color:var(--muted);max-width:30rem;margin:0 auto 1.5rem}
 .btn{display:inline-block;background:var(--accent);color:var(--onaccent);padding:.8rem 1.5rem;border-radius:999px;font-weight:600;text-decoration:none}
 .btn:hover{filter:brightness(1.1)}
@@ -124,9 +122,10 @@ nav a{min-height:44px;display:inline-flex;align-items:center}
 .screen{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);align-items:center;gap:3.5rem;text-align:left}
 .screen:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,17rem)}
 .screen:nth-child(even) .phone{order:2}
-.phone{position:relative;width:100%;aspect-ratio:1206/2622;border-radius:13.5%/6.2%;padding:3.2%;background:linear-gradient(145deg,#3b3530,#141110 45%,#2a2522);
+/* The frame is a fixed rim, not a percentage: padding in % follows the column, not the phone, and squeezed the screenshot. */
+.phone{position:relative;width:100%;border-radius:13.5%/6.2%;padding:clamp(.35rem,1.5vw,.55rem);background:linear-gradient(145deg,#3b3530,#141110 45%,#2a2522);
   box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 1.4rem 3rem rgba(0,0,0,.55),0 0 4rem rgba(201,143,98,.14)}
-.phone img,.phone .ph{display:block;width:100%;height:100%;object-fit:cover;border-radius:11.5%/5.3%;background:#e3c6ac}
+.phone img,.phone .ph{display:block;width:100%;height:auto;aspect-ratio:640/1391;border-radius:11.5%/5.3%;background:#e3c6ac}
 .phone .ph{display:flex;align-items:center;justify-content:center;color:#57392a;font-size:.85rem;padding:1rem}
 .screen .num{display:block;font:700 .85rem/1 ui-monospace,"SF Mono",monospace;color:#f0c093;letter-spacing:.12em;margin-bottom:.8rem}
 .screen h3{font-size:clamp(1.5rem,5.5vw,2.1rem);line-height:1.15;margin:0 0 .6rem;text-wrap:balance}
@@ -162,7 +161,7 @@ nav a{min-height:44px;display:inline-flex;align-items:center}
 .js .screen.on .say .num{transition-delay:.1s}.js .screen.on .say h3{transition-delay:.2s}.js .screen.on .say p{transition-delay:.2s}.js .screen.on .phone{transition-delay:.5s}
 @media (max-width:44rem){
   .js .screen,.js .screen:nth-child(even){grid-template-columns:1fr;gap:1.4rem;padding-top:4rem}
-  .js .phone{width:min(16rem,70vw,calc((100svh - 17rem) * .46))}
+  .js .phone{width:min(17rem,76vw,calc((100svh - 15.5rem) * .46))}
   .js .screen h3{font-size:1.45rem}.js .screen p{font-size:1rem}}
 
 .light{--g1:#e3c6ac;--g2:#c98f62;--gl:rgba(255,238,220,.42);--ge:rgba(255,255,255,.4);--gi:#24130b;--gm:#57392a;--gk:#6e3212;

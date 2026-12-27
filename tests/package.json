@@ -1,0 +1,11 @@
+{
+  "name": "roastfolio-site-tests",
+  "private": true,
+  "description": "Layout and scroll tests for roastfolio.coffee in WebKit",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

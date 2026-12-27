@@ -1,0 +1,27 @@
+// Layout and scroll tests for the website, in WebKit (the engine of Safari on iPhone and Mac).
+// Run: cd tests && npm ci && npx playwright install webkit && npx playwright test
+import { defineConfig, devices } from '@playwright/test';
+
+const phones = ['iPhone SE', 'iPhone SE (3rd gen)', 'iPhone 12 Mini', 'iPhone 15', 'iPhone 16e', 'iPhone Air', 'iPhone 17 Pro', 'iPhone 17 Pro Max'];
+const screens = [
+  ['iPad Mini', devices['iPad Mini']],
+  ['Laptop 1280x800', { ...devices['Desktop Safari'], viewport: { width: 1280, height: 800 } }],
+  ['Desktop 1920x1080', { ...devices['Desktop Safari'], viewport: { width: 1920, height: 1080 } }],
+];
+
+export default defineConfig({
+  testDir: '.',
+  fullyParallel: true,
+  reporter: process.env.CI ? 'github' : 'list',
+  use: { baseURL: 'http://127.0.0.1:8766', trace: 'retain-on-failure' },
+  projects: [
+    ...phones.map(name => ({ name, use: { ...devices[name] } })),
+    ...screens.map(([name, use]) => ({ name, use })),
+  ],
+  webServer: {
+    command: 'cd .. && python3 build.py && python3 tools/serve.py public 8766',
+    url: 'http://127.0.0.1:8766/',
+    reuseExistingServer: !process.env.CI,
+    stderr: 'ignore',
+  },
+});
