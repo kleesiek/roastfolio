@@ -140,6 +140,9 @@ nav a{min-height:44px;display:inline-flex;align-items:center}
 /* Below the app screens the page scrolls freely: the glass section is taller than the screen, and strict snapping
    would pull it to its start or to the footer after every swipe. screens.js sets .free once that section has arrived. */
 .js.free{scroll-snap-type:none}
+/* At least one screen tall, so its start can always reach the top of the screen; on a tall desktop it was shorter,
+   and the page snapped to screen 6 and then slid on to the end of the page. */
+.js .light{min-height:100lvh;display:grid;align-content:center}
 .js .hero,.js .light{scroll-snap-align:start}
 .js .show{padding:0}
 /* Six marks, one screen each, no empty lead-in or lead-out: one swipe from the hero to screen 1, one from screen 6 onward. */

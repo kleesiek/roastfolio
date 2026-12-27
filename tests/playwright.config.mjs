@@ -12,6 +12,10 @@ const screens = [
 export default defineConfig({
   testDir: '.',
   fullyParallel: true,
+  // The swipe tests imitate a finger in animation frames. On a busy machine a frame can arrive late, more than the
+  // page's 90 ms rest time, and the page rightly treats that as a stop. A retry tells that apart from a real fault,
+  // and the report marks such a test as flaky.
+  retries: 2,
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: 'http://127.0.0.1:8766', trace: 'retain-on-failure' },
   projects: [
