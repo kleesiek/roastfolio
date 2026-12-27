@@ -9,17 +9,17 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const stage = document.querySelector('.stage');
     const ratio = new Map();
 
-    // The heading shows from the first swipe on: once the track is more than half a screen past the top.
-    const heading = () => stage.classList.toggle('live', track.getBoundingClientRect().top < -innerHeight / 2);
-    addEventListener('scroll', heading, { passive: true });
-    addEventListener('resize', heading);
-    heading();
+    // Decode all six screenshots up front, so none is still loading while it fades in.
+    for (const img of document.querySelectorAll('.screen img')) img.decode().catch(() => {});
 
     const show = () => {
       let active = -1;
       marks.forEach((mark, index) => { if ((ratio.get(mark) || 0) >= 0.6) active = index; });
       // Between marks, or before or after the track: nothing shows. Past the middle of the track, all have left upward.
       const beyond = active < 0 && track.getBoundingClientRect().top < -track.offsetHeight / 2;
+      // The heading comes with the first screen and stays while the section is pinned.
+      const box = track.getBoundingClientRect();
+      stage.classList.toggle('live', active >= 0 || (box.top < 0 && box.bottom > innerHeight));
       screens.forEach((screen, index) => {
         screen.classList.toggle('on', index === active);
         screen.classList.toggle('past', active >= 0 ? index < active : beyond);

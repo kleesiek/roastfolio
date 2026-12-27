@@ -139,11 +139,11 @@ nav a{min-height:44px;display:inline-flex;align-items:center}
 .js{scroll-snap-type:y mandatory}
 .js .hero,.js .light{scroll-snap-align:start}.js .home footer{scroll-snap-align:end}
 .js .show{padding:0}
-.js .track{position:relative;height:calc(100svh + 7 * 100svh)}
+.js .track{position:relative;height:calc(7 * 100svh)}
 .js .marks{display:block}
 .js .marks i{position:absolute;left:0;right:0;height:100svh;scroll-snap-align:start;scroll-snap-stop:always;pointer-events:none}
-.js .marks i:nth-child(1){top:100svh}.js .marks i:nth-child(2){top:200svh}.js .marks i:nth-child(3){top:300svh}
-.js .marks i:nth-child(4){top:400svh}.js .marks i:nth-child(5){top:500svh}.js .marks i:nth-child(6){top:600svh}
+.js .marks i:nth-child(1){top:0}.js .marks i:nth-child(2){top:100svh}.js .marks i:nth-child(3){top:200svh}
+.js .marks i:nth-child(4){top:300svh}.js .marks i:nth-child(5){top:400svh}.js .marks i:nth-child(6){top:500svh}
 .js .stage{position:sticky;top:0;height:100svh;overflow:hidden}
 .js .stage .kicker{position:absolute;top:calc(1.4rem + env(safe-area-inset-top));left:0;right:0;margin:0;color:#f0c093;z-index:2;
   opacity:0;transform:translateY(2vh);transition:opacity .35s ease,transform .35s ease}
@@ -263,7 +263,7 @@ def page(kind):
                   else f'<span class="soon">{ui["soon"]}</span>')
         def phone(n, h):
             if (HERE / 'assets' / 'screens' / f'{n}.jpg').exists():
-                return f'<img src="/assets/screens/{n}.jpg" width="640" height="1391" alt="Roastfolio screen: {h}" loading="lazy" decoding="async">'
+                return f'<img src="/assets/screens/{n}.jpg" width="640" height="1391" alt="Roastfolio screen: {h}" decoding="async">'
             return '<span class="ph">Screenshot missing. Run tools/screenshots.sh</span>'
         rows = ''.join(f'<li class="screen"><div class="phone">{phone(n, h)}</div><div class="say"><span class="num">0{n}</span><h3>{h}</h3><p>{t}</p></div></li>' for n, h, t in c['screens'])
         cards = ''.join(f'<div class="glass"><h3>{h}</h3><p>{t}</p></div>' for h, t in c['features'])
