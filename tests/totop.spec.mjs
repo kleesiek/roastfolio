@@ -36,21 +36,26 @@ test('home: the flight is one smooth glide, and no app screen fades in on the wa
   await toBottom(page);
   await page.waitForTimeout(300);
   await page.evaluate(() => {
-    window.f = { ys: [], ts: [], on: 0 };
-    addEventListener('scroll', () => { f.ys.push(scrollY); f.ts.push(performance.now()); }, { passive: true });
+    window.f = { ys: [], ts: [], snapping: 0, on: 0, asked: [] };
+    const scrollTo = window.scrollTo.bind(window);
+    window.scrollTo = (...args) => { f.asked.push(args[0]); return scrollTo(...args); };
+    addEventListener('scroll', () => {
+      f.ys.push(scrollY); f.ts.push(performance.now());
+      if (getComputedStyle(document.documentElement).scrollSnapType !== 'none') f.snapping++;
+    }, { passive: true });
     new MutationObserver(list => list.forEach(m => { if (m.target.classList.contains('on')) f.on++; }))
       .observe(document.querySelector('.screens'), { subtree: true, attributes: true, attributeFilter: ['class'] });
   });
   const start = await page.evaluate(() => scrollY);
   await page.locator('footer .totop').click();
-  // Snapping is off while flying.
-  await expect(page.locator('html')).toHaveClass(/\bflying\b/);
   await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 4000 }).toBe(0);
   await page.waitForTimeout(300);
-  const { ys, ts, on } = await page.evaluate(() => f);
-  // Animated, not a jump: the glide takes a visible moment (fewer, larger steps on a big screen), always upward.
-  expect(ys.length, 'the page jumped instead of flying').toBeGreaterThan(2);
-  expect(ts.at(-1) - ts[0], 'the flight was over in a blink').toBeGreaterThanOrEqual(150);
+  const { ys, snapping, on, asked } = await page.evaluate(() => f);
+  // Snapping is off for the whole flight (checked at every step; on a big screen the flight is too quick to watch).
+  expect(snapping, 'snapping was on during the flight').toBe(0);
+  // Animated, not a jump: the page asks the browser for one smooth glide to the top. (How many frames the glide
+  // gets depends on the machine, so the frames are not counted.) And on the way it only ever goes up.
+  expect(asked).toEqual([{ top: 0, behavior: 'smooth' }]);
   for (let i = 1; i < ys.length; i++) expect(ys[i], `turned back down at step ${i}`).toBeLessThanOrEqual(ys[i - 1] + 1);
   // (The first event may still report the starting point; the flight then goes up from there.)
   expect(ys[0]).toBeLessThanOrEqual(start);
@@ -83,9 +88,12 @@ test.describe('with Reduce Motion', () => {
     test(`${path}: back to the top at once, without flying`, async ({ page }) => {
       await page.goto(path);
       await toBottom(page);
+      await page.waitForTimeout(300);  // let the scroll to the bottom finish reporting first
+      await page.evaluate(() => { window.ys = []; addEventListener('scroll', () => ys.push(scrollY), { passive: true }); });
       await page.locator('footer .totop').click();
-      // No animation: at the top right away.
-      await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 300 }).toBe(0);
+      // No animation: one jump to the top, with no positions in between (counted, not timed, so a busy machine is fine).
+      await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(0);
+      expect((await page.evaluate(() => ys)).filter(y => y > 1).length, 'it glided instead of jumping').toBe(0);
       await expect(page.locator('header.top')).toBeFocused();
     });
   }
