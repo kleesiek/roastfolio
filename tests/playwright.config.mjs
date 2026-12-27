@@ -18,6 +18,10 @@ export default defineConfig({
   // page's 90 ms rest time, and the page rightly treats that as a stop. A retry tells that apart from a real fault,
   // and the report marks such a test as flaky.
   retries: 2,
+  // Fail fast with a readable report instead of hanging: 10 minutes for everything, 30 s per test, stop after 10 failures.
+  globalTimeout: 10 * 60 * 1000,
+  timeout: 30 * 1000,
+  maxFailures: process.env.CI ? 10 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: `http://127.0.0.1:${port}`, trace: 'retain-on-failure' },
   projects: [
