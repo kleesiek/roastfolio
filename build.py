@@ -86,13 +86,14 @@ nav a{min-height:44px;display:inline-flex;align-items:center}
 .wrap{padding-left:max(1.25rem,env(safe-area-inset-left));padding-right:max(1.25rem,env(safe-area-inset-right))}
 .home main{padding:0}
 
-.hero{position:relative;overflow:hidden;color:#fff6ea;text-align:center;
+.hero{position:relative;isolation:isolate;overflow:hidden;color:#fff6ea;text-align:center;
   padding:calc(8.5rem + env(safe-area-inset-top)) max(1.25rem,env(safe-area-inset-right)) 4.5rem max(1.25rem,env(safe-area-inset-left));
   background:radial-gradient(ellipse 30rem 18rem at 50% 40%,rgba(138,80,48,.6),rgba(74,43,30,.28) 55%,transparent 100%),
              radial-gradient(ellipse 120% 85% at 50% 40%,#1c0d06 0,rgba(28,13,6,.97) 42%,rgba(28,13,6,.4) 82%,rgba(28,13,6,.55) 100%),
              url(/assets/grounds.jpg) center/420px repeat,#1c0d06}
-.hero::after{content:"";position:absolute;inset:auto 0 0;height:6rem;background:linear-gradient(transparent,#0c0603);pointer-events:none}
-.hero-in{position:relative;z-index:1;max-width:44rem;margin:0 auto}
+.hero::after{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:6rem;background:linear-gradient(transparent,#0c0603);pointer-events:none}
+/* No z-index here: a layer of its own would hide the hero background from the cup, and its black would stay. */
+.hero-in{position:relative;max-width:44rem;margin:0 auto}
 .mark{display:flex;align-items:center;justify-content:center;gap:clamp(.6rem,3vw,1.4rem)}
 .cupbox{position:relative;flex:0 0 auto;width:clamp(4.8rem,22vw,10.5rem)}
 .title{display:flex;flex-direction:column;align-items:center;min-width:0}

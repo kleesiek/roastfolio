@@ -30,6 +30,19 @@ test('hero: cup sits beside the name without touching it', async ({ page }) => {
   expect(cup.right).toBeLessThanOrEqual(name.left);
 });
 
+test('hero: the cup photo has no black square around it', async ({ page }) => {
+  // The photo's corners are pure black; blended into the hero they must take on its brown, like the area just beside it.
+  await page.evaluate(() => document.querySelectorAll('.steam').forEach(s => s.remove()));
+  const cup = await box(page, '.cup');
+  const shot = await page.screenshot({ clip: { x: cup.left - 6, y: cup.top, width: 12, height: 12 } });
+  const { PNG } = await import('pngjs');
+  const png = PNG.sync.read(shot);
+  const at = (x, y) => { const i = (png.width * y + x) * 4; return png.data[i] + png.data[i + 1] + png.data[i + 2]; };
+  const s = png.width / 12;
+  const inside = at(Math.round(9 * s), Math.round(3 * s)), outside = at(Math.round(2 * s), Math.round(3 * s));
+  expect(Math.abs(inside - outside), `corner ${inside} vs beside ${outside}`).toBeLessThanOrEqual(24);
+});
+
 test('heading of the app screens is hidden until the first swipe', async ({ page }) => {
   await expect(page.locator('.stage')).not.toHaveClass(/live/);
 });
