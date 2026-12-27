@@ -140,12 +140,14 @@ nav a{min-height:44px;display:inline-flex;align-items:center}
 .js .hero,.js .light{scroll-snap-align:start}.js .home footer{scroll-snap-align:end}
 .js .show{padding:0}
 /* Six marks, one screen each, no empty lead-in or lead-out: one swipe from the hero to screen 1, one from screen 6 onward. */
-.js .track{position:relative;height:calc(6 * 100svh)}
+/* lvh, the full screen with Safari's bar minimized: with svh each step was 40 px short of the screen on an iPhone,
+   so the next section peeked in below screen 6. The phone itself stays sized by svh, so it fits when the bar is out. */
+.js .track{position:relative;height:calc(6 * 100lvh)}
 .js .marks{display:block}
-.js .marks i{position:absolute;left:0;right:0;height:100svh;scroll-snap-align:start;scroll-snap-stop:always;pointer-events:none}
-.js .marks i:nth-child(1){top:0}.js .marks i:nth-child(2){top:100svh}.js .marks i:nth-child(3){top:200svh}
-.js .marks i:nth-child(4){top:300svh}.js .marks i:nth-child(5){top:400svh}.js .marks i:nth-child(6){top:500svh}
-.js .stage{position:sticky;top:0;height:100svh;overflow:hidden}
+.js .marks i{position:absolute;left:0;right:0;height:100lvh;scroll-snap-align:start;scroll-snap-stop:always;pointer-events:none}
+.js .marks i:nth-child(1){top:0}.js .marks i:nth-child(2){top:100lvh}.js .marks i:nth-child(3){top:200lvh}
+.js .marks i:nth-child(4){top:300lvh}.js .marks i:nth-child(5){top:400lvh}.js .marks i:nth-child(6){top:500lvh}
+.js .stage{position:sticky;top:0;height:100lvh;overflow:hidden}
 .js .stage .kicker{position:absolute;top:calc(1.4rem + env(safe-area-inset-top));left:0;right:0;margin:0;color:#f0c093;z-index:2;
   opacity:0;transform:translateY(2vh);transition:opacity .35s ease,transform .35s ease}
 /* The heading arrives with the first swipe, together with screen 1, and leaves again when you scroll back to the top. */

@@ -1,6 +1,6 @@
 // Pins the app screens: each swipe snaps to the next mark, and once the page has come to rest, that screen fades in.
 // Off with Reduce Motion. Loaded in <head>, so the pinned mode is set before the first paint and the plain list never flashes up.
-// Add ?timing to the address to see, per swipe, how long the snap took and when the screen started (for checking on a phone).
+// Add ?timing to the address to see, per screen change, how long the swipe took and the pause before the fade (for a phone).
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   document.documentElement.classList.add('js');
   document.addEventListener('DOMContentLoaded', () => {
@@ -13,7 +13,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     // Decode all six screenshots up front, so none is still loading while it fades in.
     for (const img of document.querySelectorAll('.screen img')) img.decode().catch(() => {});
 
-    let shown = -2, moved = 0, timer = 0, log = null;
+    let shown = -2, moved = 0, last = 0, timer = 0, log = null;
 
     // Where the page is: index of the mark it rests on, -1 before the track, 6 after it, or null between marks.
     const where = () => {
@@ -38,28 +38,31 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     };
 
     // At rest: show the screen of this mark. Started from the same moment every time, so every swipe feels the same.
-    const settle = () => {
+    const settle = how => {
       clearTimeout(timer);
       const n = where();
       if (n === null) return;
-      if (log && moved) log(n, performance.now() - moved);
+      if (n !== shown) {
+        if (log && moved) log(n, last - moved, performance.now() - last, how);
+        set(n);
+      }
       moved = 0;
-      if (n !== shown) set(n);
     };
 
     // Moving: the current screen leaves at once, and nothing new starts until the page rests again.
     addEventListener('scroll', () => {
-      if (!moved) moved = performance.now();
+      last = performance.now();
+      if (!moved) moved = last;
       if (shown !== null && shown >= 0 && shown < screens.length && where() !== shown) {
         const forward = -track.getBoundingClientRect().top / step() > shown;
         set(null, forward ? shown + 1 : shown);
       }
       clearTimeout(timer);
-      timer = setTimeout(settle, REST);
+      timer = setTimeout(settle, REST, 'timer');
     }, { passive: true });
-    if ('onscrollend' in window) addEventListener('scrollend', settle);
-    addEventListener('resize', settle);
-    settle();
+    if ('onscrollend' in window) addEventListener('scrollend', () => settle('scrollend'));
+    addEventListener('resize', () => settle('resize'));
+    settle('load');
 
     if (new URLSearchParams(location.search).has('timing')) {
       const box = document.createElement('pre');
@@ -68,8 +71,10 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.body.append(box);
       const lines = [];
       const head = () => `scrollend: ${'onscrollend' in window ? 'yes' : 'no (timer)'}  viewport ${innerHeight}px, step ${step()}px`;
-      log = (n, ms) => {
-        lines.unshift(`${n < 0 ? 'hero' : n >= screens.length ? 'after' : 'screen ' + (n + 1)}: came to rest after ${Math.round(ms)} ms, fade starts now`);
+      // swipe: from the first scroll step to the last one (your finger plus the snap; a trackpad glides for a second).
+      // pause: from the last scroll step to the start of the fade. This is the part the page sets, and it should stay small.
+      log = (n, swipe, pause, how) => {
+        lines.unshift(`${n < 0 ? 'hero    ' : n >= screens.length ? 'after   ' : 'screen ' + (n + 1)}  swipe ${String(Math.round(swipe)).padStart(4)} ms  pause ${String(Math.round(pause)).padStart(3)} ms  (${how})`);
         box.textContent = head() + '\n' + lines.slice(0, 8).join('\n');
       };
       box.textContent = head();

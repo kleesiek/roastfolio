@@ -67,6 +67,10 @@ for (let n = 1; n <= 6; n++) {
     expect(inside(say, view), `text cut off: ${JSON.stringify(say)}`).toBe(true);
     expect(apart(phone, say), 'phone overlaps its text').toBe(true);
     expect(apart(kicker, phone) && apart(kicker, say), 'heading overlaps the screen').toBe(true);
+    // The pinned section fills the whole screen: neither the hero above nor the next section below peeks in.
+    const stage = await box(page, '.stage');
+    expect(stage.top, 'something peeks in above').toBeLessThanOrEqual(0.5);
+    expect(stage.bottom, 'the next section peeks in below').toBeGreaterThanOrEqual(view.height - 0.5);
 
     // The screenshot keeps the proportions of the real iPhone screen: nothing is cropped or squeezed.
     const natural = await screen.locator('.phone img').evaluate(el => el.naturalWidth / el.naturalHeight);
