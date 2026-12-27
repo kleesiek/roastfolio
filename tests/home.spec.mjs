@@ -97,6 +97,7 @@ test('swiping back hands the screen over to the previous one', async ({ page }) 
 });
 
 test('every swipe: the screen starts only once the page rests, always after the same short pause', async ({ page }) => {
+  // The page scrolls smoothly (scroll-behavior); the test's own steps must not, or a slow machine lags behind.
   // Record when scrolling last moved and when each screen got its 'on' class.
   await page.evaluate(() => {
     window.t = { scroll: 0, on: [] };
@@ -111,7 +112,7 @@ test('every swipe: the screen starts only once the page rests, always after the 
     const from = scrollY, start = performance.now();
     const frame = now => {
       const k = Math.min(1, (now - start) / ms);
-      scrollTo(0, from + (to - from) * (1 - (1 - k) ** 3));
+      scrollTo({ top: from + (to - from) * (1 - (1 - k) ** 3), behavior: 'instant' });
       k < 1 ? requestAnimationFrame(frame) : done();
     };
     requestAnimationFrame(frame);
@@ -143,7 +144,7 @@ test('after screen 6 the page scrolls freely, and one swipe up brings screen 6 b
     const from = scrollY, start = performance.now();
     const frame = now => {
       const k = Math.min(1, (now - start) / ms);
-      scrollTo(0, from + (to - from) * (1 - (1 - k) ** 3));
+      scrollTo({ top: from + (to - from) * (1 - (1 - k) ** 3), behavior: 'instant' });
       k < 1 ? requestAnimationFrame(frame) : done();
     };
     requestAnimationFrame(frame);
@@ -158,7 +159,7 @@ test('after screen 6 the page scrolls freely, and one swipe up brings screen 6 b
   const rest = light;
   // Land where a finished snap lands. (A swipe imitated in small scroll steps is unreliable on a busy test machine:
   // WebKit then may not snap at all. The snapping itself is covered by the swipe test above.)
-  await page.evaluate(y => scrollTo(0, y), rest);
+  await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), rest);
   await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 3000 }).toBe(Math.round(rest));
   await expect(page.locator('.screen.on')).toHaveCount(0);
   await expect(page.locator('html')).toHaveClass(/\bfree\b/);
