@@ -46,6 +46,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     // At rest: show the screen of this mark. Started from the same moment every time, so every swipe feels the same.
     const settle = how => {
       clearTimeout(timer);
+      land();
+      if (flying) return;  // still on the way up: nothing fades in until it has landed
       free();
       const n = where();
       if (n === null) return;
@@ -68,6 +70,27 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       clearTimeout(timer);
       timer = setTimeout(settle, REST, 'timer');
     }, { passive: true });
+    // Back to top: fly up in one smooth glide. Snapping is off on the way, so neither the app screens nor the hero
+    // catch the page, and no screen fades in while it passes. At the top, focus goes to the header for the keyboard.
+    // (Without this script the link is a plain #top anchor, which the browser scrolls on its own.)
+    let flying = null;
+    const land = () => {
+      if (!flying || scrollY > 1) return;
+      document.documentElement.classList.remove('flying');
+      flying.classList.remove('away');
+      flying = null;
+      document.getElementById('top').focus({ preventScroll: true });
+    };
+    for (const link of document.querySelectorAll('.totop')) link.addEventListener('click', event => {
+      event.preventDefault();
+      flying = link;
+      link.classList.add('away');
+      document.documentElement.classList.add('flying');
+      scrollTo({ top: 0, behavior: 'smooth' });
+      if (scrollY <= 1) land();
+    });
+    addEventListener('scroll', () => { if (flying) clearTimeout(timer); }, { passive: true });
+
     if ('onscrollend' in window) addEventListener('scrollend', () => settle('scrollend'));
     addEventListener('resize', () => settle('resize'));
     settle('load');

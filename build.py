@@ -72,9 +72,18 @@ p{margin:0 0 1rem}
 footer{border-top:1px solid var(--line);padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.95rem}
 footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 footer a{color:var(--muted)}
+/* Back to top: a pill above the footer line. The arrow lifts on hover and takes off when the page flies up. */
+header.top:focus{outline:none}
+.fly{text-align:center;margin:0 0 1.6rem}
+footer .totop{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.55rem 1.15rem;border-radius:999px;
+  border:1px solid var(--line);color:inherit;text-decoration:none;font-weight:600}
+.totop svg{transition:transform .25s ease}
+.totop:hover svg,.totop:focus-visible svg{transform:translateY(-3px)}
+.totop.away svg{animation:takeoff .7s cubic-bezier(.5,0,.75,0) forwards}
+@keyframes takeoff{0%{transform:none;opacity:1}100%{transform:translateY(-2.2rem);opacity:0}}
 address{font-style:normal;margin:0 0 1rem}
 .draft{background:#fde8a8;color:#4a3000;padding:.7rem 1rem;border-radius:.7rem;font-weight:600;margin-bottom:1.5rem}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.totop svg,.totop:hover svg{transition:none;transform:none}}
 h1,h2,h3,.brand,.kicker{font-stretch:112%}
 
 /* ---- Home: the app's look. Dark roast and grounds behind the cup, the app's screens, frosted glass over bag light. ---- */
@@ -140,6 +149,8 @@ nav a{min-height:44px;display:inline-flex;align-items:center}
 /* Below the app screens the page scrolls freely: the glass section is taller than the screen, and strict snapping
    would pull it to its start or to the footer after every swipe. screens.js sets .free once that section has arrived. */
 .js.free{scroll-snap-type:none}
+/* While flying back to the top, nothing may catch the page on the way: no snapping at all. */
+.js.flying{scroll-snap-type:none}
 /* At least one screen tall, so its start can always reach the top of the screen; on a tall desktop it was shorter,
    and the page snapped to screen 6 and then slid on to the end of the page. */
 .js .light{min-height:100lvh;display:grid;align-content:center}
@@ -194,6 +205,7 @@ nav a{min-height:44px;display:inline-flex;align-items:center}
 .cta .soon{background:transparent;border-color:var(--ge);color:var(--gi)}
 @media (max-width:30rem){.cta{text-align:center;justify-content:center}.cta div{flex-basis:100%}}
 @media (prefers-color-scheme:dark){.cta .btn{background:#f0c093;color:#24130b}}
+.home footer .totop{border-color:rgba(255,238,220,.25);color:#fff6ea;background:rgba(255,238,220,.06)}
 .home footer{background:#0c0603;color:#cdb199;border-color:rgba(255,238,220,.1);padding-bottom:calc(2.5rem + env(safe-area-inset-bottom))}.home footer a{color:#cdb199}
 
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference) and (min-width:62rem){
@@ -208,7 +220,7 @@ nav a{min-height:44px;display:inline-flex;align-items:center}
 T = {'en': {}}
 
 T['en']['ui'] = dict(
-    nav=('Help', 'Privacy', 'Legal'), home='Home', skip='Skip to content',
+    nav=('Help', 'Privacy', 'Legal'), home='Home', skip='Skip to content', totop='Back to top',
     rights='© 2026 Linus and Jens Kleesiek', contact='Contact', soon='Coming soon to the App Store', get='Download on the App Store',
     desc='Roastfolio is a free iPhone app that remembers the grind size and dose that worked for each coffee, machine and grinder.')
 
@@ -302,10 +314,11 @@ def page(kind):
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <style>{CSS}</style>{'<script src="/assets/screens.js"></script>' if kind == "home" else '<script src="/assets/mail.js" defer></script>'}</head>
 <body class="{"home" if kind == "home" else "page"}"><a href="#main" style="position:absolute;left:-999px">{ui["skip"]}</a>
-<header class="top"><div class="wrap"><a class="brand" href="{home}"><img src="/assets/icon-512.png" width="32" height="32" alt="">Roastfolio</a>
+<header class="top" id="top" tabindex="-1"><div class="wrap"><a class="brand" href="{home}"><img src="/assets/icon-512.png" width="32" height="32" alt="">Roastfolio</a>
 <nav aria-label="Main">{nav}</nav></div></header>
 <main id="main">{(f'<div class="wrap">{draft}</div>' if draft else '') + hero + body if kind == "home" else f'<div class="wrap">{draft}{heading}{body}</div>'}</main>
-<footer><div class="wrap"><span>{ui["rights"]}</span><span><a href="{url('help')}">{ui["contact"]}</a></span></div></footer>
+<footer><p class="fly"><a class="totop" href="#top"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>{ui["totop"]}</a></p>
+<div class="wrap"><span>{ui["rights"]}</span><span><a href="{url('help')}">{ui["contact"]}</a></span></div></footer>
 </body></html>
 '''
 
