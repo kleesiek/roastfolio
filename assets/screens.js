@@ -1,35 +1,78 @@
-// Pins the app screens: each swipe snaps to the next mark, then that screen fades in. Off with Reduce Motion.
-// Loaded in <head>, so the pinned mode is set before the first paint and the plain list never flashes up.
+// Pins the app screens: each swipe snaps to the next mark, and once the page has come to rest, that screen fades in.
+// Off with Reduce Motion. Loaded in <head>, so the pinned mode is set before the first paint and the plain list never flashes up.
+// Add ?timing to the address to see, per swipe, how long the snap took and when the screen started (for checking on a phone).
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   document.documentElement.classList.add('js');
   document.addEventListener('DOMContentLoaded', () => {
     const track = document.querySelector('.track');
     const screens = [...document.querySelectorAll('.screen')];
-    const marks = [...document.querySelectorAll('.marks i')];
     const stage = document.querySelector('.stage');
-    const ratio = new Map();
+    const step = () => document.querySelector('.marks i').offsetHeight;  // one screen of scrolling per app screen
+    const REST = 90;  // ms without scroll events = the page has come to rest (fallback where 'scrollend' is missing)
 
     // Decode all six screenshots up front, so none is still loading while it fades in.
     for (const img of document.querySelectorAll('.screen img')) img.decode().catch(() => {});
 
-    const show = () => {
-      let active = -1;
-      marks.forEach((mark, index) => { if ((ratio.get(mark) || 0) >= 0.6) active = index; });
-      // Between marks, or before or after the track: nothing shows. Past the middle of the track, all have left upward.
-      const beyond = active < 0 && track.getBoundingClientRect().top < -track.offsetHeight / 2;
-      // The heading comes with the first screen and stays while the section is pinned.
+    let shown = -2, moved = 0, timer = 0, log = null;
+
+    // Where the page is: index of the mark it rests on, -1 before the track, 6 after it, or null between marks.
+    const where = () => {
+      const top = track.getBoundingClientRect().top, h = step(), at = -top / h;
+      if (top > 1) return -1;
+      // Past the last mark: like before the first, nothing shows. Screen 6 leaves the moment the section moves on,
+      // just as screen 1 arrives only once the section has pinned. One swipe each way, no empty screen in between.
+      if (at > screens.length - 1 + 0.08) return screens.length;
+      const n = Math.round(at);
+      return Math.abs(at - n) < 0.08 ? n : null;
+    };
+
+    // active: the screen to show, or null while moving. pastBelow: screens below this index have left upward.
+    const set = (active, pastBelow = active) => {
+      shown = active;
       const box = track.getBoundingClientRect();
-      stage.classList.toggle('live', active >= 0 || (box.top < 0 && box.bottom > innerHeight));
+      stage.classList.toggle('live', box.top <= 1 && box.bottom > innerHeight * 0.5);
       screens.forEach((screen, index) => {
         screen.classList.toggle('on', index === active);
-        screen.classList.toggle('past', active >= 0 ? index < active : beyond);
+        screen.classList.toggle('past', index < pastBelow);
       });
     };
 
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) ratio.set(entry.target, entry.intersectionRatio);
-      show();
-    }, { threshold: [0, 0.6, 1] });
-    marks.forEach(mark => observer.observe(mark));
+    // At rest: show the screen of this mark. Started from the same moment every time, so every swipe feels the same.
+    const settle = () => {
+      clearTimeout(timer);
+      const n = where();
+      if (n === null) return;
+      if (log && moved) log(n, performance.now() - moved);
+      moved = 0;
+      if (n !== shown) set(n);
+    };
+
+    // Moving: the current screen leaves at once, and nothing new starts until the page rests again.
+    addEventListener('scroll', () => {
+      if (!moved) moved = performance.now();
+      if (shown !== null && shown >= 0 && shown < screens.length && where() !== shown) {
+        const forward = -track.getBoundingClientRect().top / step() > shown;
+        set(null, forward ? shown + 1 : shown);
+      }
+      clearTimeout(timer);
+      timer = setTimeout(settle, REST);
+    }, { passive: true });
+    if ('onscrollend' in window) addEventListener('scrollend', settle);
+    addEventListener('resize', settle);
+    settle();
+
+    if (new URLSearchParams(location.search).has('timing')) {
+      const box = document.createElement('pre');
+      box.style.cssText = 'position:fixed;z-index:9;left:8px;right:8px;bottom:calc(5rem + env(safe-area-inset-bottom));margin:0;padding:6px 8px;' +
+        'font:11px/1.35 ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.72);border-radius:8px;pointer-events:none;white-space:pre-wrap';
+      document.body.append(box);
+      const lines = [];
+      const head = () => `scrollend: ${'onscrollend' in window ? 'yes' : 'no (timer)'}  viewport ${innerHeight}px, step ${step()}px`;
+      log = (n, ms) => {
+        lines.unshift(`${n < 0 ? 'hero' : n >= screens.length ? 'after' : 'screen ' + (n + 1)}: came to rest after ${Math.round(ms)} ms, fade starts now`);
+        box.textContent = head() + '\n' + lines.slice(0, 8).join('\n');
+      };
+      box.textContent = head();
+    }
   });
 }

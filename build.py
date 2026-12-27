@@ -139,7 +139,8 @@ nav a{min-height:44px;display:inline-flex;align-items:center}
 .js{scroll-snap-type:y mandatory}
 .js .hero,.js .light{scroll-snap-align:start}.js .home footer{scroll-snap-align:end}
 .js .show{padding:0}
-.js .track{position:relative;height:calc(7 * 100svh)}
+/* Six marks, one screen each, no empty lead-in or lead-out: one swipe from the hero to screen 1, one from screen 6 onward. */
+.js .track{position:relative;height:calc(6 * 100svh)}
 .js .marks{display:block}
 .js .marks i{position:absolute;left:0;right:0;height:100svh;scroll-snap-align:start;scroll-snap-stop:always;pointer-events:none}
 .js .marks i:nth-child(1){top:0}.js .marks i:nth-child(2){top:100svh}.js .marks i:nth-child(3){top:200svh}
@@ -155,7 +156,8 @@ nav a{min-height:44px;display:inline-flex;align-items:center}
 .js .screen:nth-child(even){grid-template-columns:minmax(0,22rem) minmax(0,17rem)}
 .js .phone{width:min(17rem,calc((100svh - 7rem) * .46))}
 /* Leaving: quick and upward. Arriving: after a short pause, slow and from below. */
-.js .screen .phone,.js .screen .say>*{opacity:0;transform:translateY(5vh) scale(.98);transition:opacity .35s ease,transform .35s ease}
+/* will-change: Safari prepares all six layers up front, so the first fade forward is as smooth as the way back. */
+.js .screen .phone,.js .screen .say>*{will-change:opacity,transform;opacity:0;transform:translateY(5vh) scale(.98);transition:opacity .35s ease,transform .35s ease}
 .js .screen.past .phone,.js .screen.past .say>*{transform:translateY(-5vh) scale(.98)}
 .js .screen.on .phone,.js .screen.on .say>*{opacity:1;transform:none;transition-property:opacity,transform;transition-duration:.8s,1s;transition-timing-function:ease,cubic-bezier(.2,.8,.2,1)}
 /* The words come first, top to bottom; the phone follows. Same order whichever side the phone is on. */

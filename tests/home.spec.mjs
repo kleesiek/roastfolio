@@ -92,6 +92,47 @@ test('swiping back hands the screen over to the previous one', async ({ page }) 
   await expect(page.locator('.screen:nth-child(1)')).toHaveClass(/past/);
 });
 
+test('every swipe: the screen starts only once the page rests, always after the same short pause', async ({ page }) => {
+  // Record when scrolling last moved and when each screen got its 'on' class.
+  await page.evaluate(() => {
+    window.t = { scroll: 0, on: [] };
+    addEventListener('scroll', () => { t.scroll = performance.now(); }, { passive: true });
+    new MutationObserver(list => list.forEach(m => {
+      if (m.target.classList.contains('on') && !m.oldValue?.includes('on')) t.on.push({ n: [...m.target.parentNode.children].indexOf(m.target) + 1, at: performance.now(), sinceScroll: performance.now() - t.scroll });
+    })).observe(document.querySelector('.screens'), { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+  });
+  // A swipe: the page glides for a while, ending somewhat before or past the next screen; snapping does the rest.
+  // Short and long glides, stopping short and overshooting, forward through all six and back again.
+  const glide = (to, ms) => page.evaluate(([to, ms]) => new Promise(done => {
+    const from = scrollY, start = performance.now();
+    const frame = now => {
+      const k = Math.min(1, (now - start) / ms);
+      scrollTo(0, from + (to - from) * (1 - (1 - k) ** 3));
+      k < 1 ? requestAnimationFrame(frame) : done();
+    };
+    requestAnimationFrame(frame);
+  }), [to, ms]);
+  const markTop = n => page.locator(`.marks i:nth-child(${n})`).evaluate(el => el.getBoundingClientRect().top + scrollY);
+  const step = await page.locator('.marks i').first().evaluate(el => el.offsetHeight);
+  const route = [[1, -0.25, 500], [2, 0.2, 250], [3, 0, 900], [4, -0.1, 150], [5, 0.3, 600], [6, -0.2, 300], [5, 0.15, 400], [4, -0.3, 200]];
+  const seen = [];
+  for (const [n, off, ms] of route) {
+    const before = await page.evaluate(() => t.on.length);
+    await glide(await markTop(n) + off * step, ms);
+    await expect(page.locator(`.screen:nth-child(${n})`)).toHaveClass(/\bon\b/);
+    await page.waitForTimeout(250);
+    seen.push(...await page.evaluate(b => t.on.slice(b).map(s => ({ ...s, movedAfter: t.scroll > s.at })), before));
+  }
+  expect(seen.map(s => s.n), 'each swipe brings exactly the next screen, once').toEqual(route.map(([n]) => n));
+  for (const s of seen) {
+    // Never while the page still moves: no scroll step after the screen started. And never long after the rest.
+    expect(s.movedAfter, `screen ${s.n} started, then the page still scrolled`).toBe(false);
+    expect(s.sinceScroll, `screen ${s.n}: ${Math.round(s.sinceScroll)} ms after the last scroll step`).toBeLessThanOrEqual(250);
+  }
+  const pauses = seen.map(s => s.sinceScroll);
+  expect(Math.max(...pauses) - Math.min(...pauses), `pauses ${pauses.map(Math.round)}`).toBeLessThanOrEqual(150);
+});
+
 test.describe('with Reduce Motion', () => {
   test.use({ reducedMotion: 'reduce' });
   test('screens are a plain list, all visible and undistorted', async ({ page }) => {
