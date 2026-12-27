@@ -7,6 +7,12 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const track = document.querySelector('.track');
     const screens = [...document.querySelectorAll('.screen')];
     const stage = document.querySelector('.stage');
+    const after = document.querySelector('.light');
+    // Snap from the hero through the six screens to the start of the next section; from there on, scroll freely.
+    // Scrolling back up past that start turns snapping on again, so one swipe brings back screen 6.
+    // On a large screen that section and the footer can be shorter than the screen: then the end of the page counts.
+    const free = () => document.documentElement.classList.toggle('free', after.getBoundingClientRect().top <= 1 ||
+      scrollY + innerHeight >= document.documentElement.scrollHeight - 1);
     const step = () => document.querySelector('.marks i').offsetHeight;  // one screen of scrolling per app screen
     const REST = 90;  // ms without scroll events = the page has come to rest (fallback where 'scrollend' is missing)
 
@@ -40,6 +46,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     // At rest: show the screen of this mark. Started from the same moment every time, so every swipe feels the same.
     const settle = how => {
       clearTimeout(timer);
+      free();
       const n = where();
       if (n === null) return;
       if (n !== shown) {
@@ -53,6 +60,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     addEventListener('scroll', () => {
       last = performance.now();
       if (!moved) moved = last;
+      free();
       if (shown !== null && shown >= 0 && shown < screens.length && where() !== shown) {
         const forward = -track.getBoundingClientRect().top / step() > shown;
         set(null, forward ? shown + 1 : shown);

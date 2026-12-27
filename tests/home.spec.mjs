@@ -138,6 +138,40 @@ test('every swipe: the screen starts only once the page rests, always after the 
   expect(Math.max(...pauses) - Math.min(...pauses), `pauses ${pauses.map(Math.round)}`).toBeLessThanOrEqual(150);
 });
 
+test('after screen 6 the page scrolls freely, and one swipe up brings screen 6 back', async ({ page }) => {
+  const glide = (to, ms) => page.evaluate(([to, ms]) => new Promise(done => {
+    const from = scrollY, start = performance.now();
+    const frame = now => {
+      const k = Math.min(1, (now - start) / ms);
+      scrollTo(0, from + (to - from) * (1 - (1 - k) ** 3));
+      k < 1 ? requestAnimationFrame(frame) : done();
+    };
+    requestAnimationFrame(frame);
+  }), [to, ms]);
+  const top = sel => page.locator(sel).evaluate(el => el.getBoundingClientRect().top + scrollY);
+  await page.locator('.marks i:nth-child(6)').evaluate(el => el.scrollIntoView({ block: 'start' }));
+  await expect(page.locator('.screen:nth-child(6)')).toHaveClass(/\bon\b/);
+  // One swipe on: the next section arrives at the top (or the page ends, on a large screen), and screen 6 has left.
+  const light = await top('.light');
+  const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  const rest = Math.min(light, max);
+  await glide(rest - 40, 300);
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 3000 }).toBe(Math.round(rest));
+  await expect(page.locator('.screen.on')).toHaveCount(0);
+  await expect(page.locator('html')).toHaveClass(/\bfree\b/);
+  // Inside it, the page stays exactly where a swipe ends: no pull to the start or to the footer.
+  for (const to of [light + 137, light + 412, light + 801, light + 60].map(y => Math.round(Math.min(max, y)))) {
+    await glide(to, 250);
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => Math.round(scrollY))).toBe(to);
+  }
+  // Back up past its start: snapping is on again, and the page comes to rest on screen 6.
+  const view = page.viewportSize();
+  await glide(rest - view.height * 0.7, 300);
+  await expect(page.locator('.screen:nth-child(6)')).toHaveClass(/\bon\b/);
+  await expect(page.locator('html')).not.toHaveClass(/\bfree\b/);
+});
+
 test.describe('with Reduce Motion', () => {
   test.use({ reducedMotion: 'reduce' });
   test('screens are a plain list, all visible and undistorted', async ({ page }) => {

@@ -137,7 +137,10 @@ nav a{min-height:44px;display:inline-flex;align-items:center}
    its own, started by /assets/screens.js. Without the script, or with Reduce Motion, the screens stay the plain list above. */
 .marks{display:none}
 .js{scroll-snap-type:y mandatory}
-.js .hero,.js .light{scroll-snap-align:start}.js .home footer{scroll-snap-align:end}
+/* Below the app screens the page scrolls freely: the glass section is taller than the screen, and strict snapping
+   would pull it to its start or to the footer after every swipe. screens.js sets .free once that section has arrived. */
+.js.free{scroll-snap-type:none}
+.js .hero,.js .light{scroll-snap-align:start}
 .js .show{padding:0}
 /* Six marks, one screen each, no empty lead-in or lead-out: one swipe from the hero to screen 1, one from screen 6 onward. */
 /* lvh, the full screen with Safari's bar minimized: with svh each step was 40 px short of the screen on an iPhone,
