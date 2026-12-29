@@ -240,9 +240,8 @@ T['en']['home'] = dict(
     features=[('Made for espresso', 'Grind, dose, time and how much espresso you got. For filter or French press, just note the grind and the dose.'),
               ('Machines and grinders', 'Add as many as you have. Every grinder has its own scale, and the same coffee can have different settings on each.'),
               ('Private by design', 'No account, no ads, no tracking. Your coffees stay on your iPhone unless you turn on iCloud Sync.'),
-              ('Backup and share', 'Export a backup whenever you like, or send a friend a picture of a coffee with its settings.'),
-              ('Grams or ounces', 'In English and German, for iPhone with iOS 26 or later.')],
-    free=('Free', 'No purchases, no subscription, no ads.'))
+              ('Backup and share', 'Export a backup whenever you like, or send a friend a picture of a coffee with its settings.')],
+    free=('Free', 'No purchases, no subscription, no ads. In grams or ounces, in English and German, for iPhone with iOS 26 or later.'))
 assert len(T['en']['home']['screens']) == SCREENS, 'one text per screenshot'
 CSS = CSS.replace('/*MARKS*/', f'.js .track{{position:relative;height:calc({SCREENS} * 100lvh)}}\n'
                   + ''.join(f'.js .marks i:nth-child({n + 1}){{top:{n * 100}lvh}}' for n in range(SCREENS)))
