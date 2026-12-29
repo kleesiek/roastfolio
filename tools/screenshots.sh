@@ -1,5 +1,5 @@
 #!/bin/bash
-# Makes the six app screens for the home page from the app's own store test, with the invented sample coffees only.
+# Makes the seven app screens for the home page from the app's own store test, with the invented sample coffees only.
 # Run on a Mac with Xcode, in Terminal:   tools/screenshots.sh <path to roastfolio-ios>
 # Uses a simulator of its own (iPhone 17 Pro, 1206 x 2622) and deletes it afterwards.
 set -euo pipefail
@@ -17,7 +17,7 @@ TEST_RUNNER_SCREENSHOTS=$work/shots xcodebuild test -quiet -project "$app/Kaffee
   -only-testing:KaffeeUITests/ScreenshotTests/testEnglishStore
 mkdir -p "$out"
 n=0
-for shot in 1-shelf 2-coffee 3-grindPanel 4-dose 5-time 6-editRating; do
+for shot in 1-shelf 2-coffee 3-grindPanel 4-dose 5-time 6-factor 7-editRating; do
   n=$((n + 1))
   src=$(ls "$work/shots/en/$shot".png)
   sips -s format jpeg -s formatOptions 78 --resampleWidth 640 "$src" --out "$out/$n.jpg" >/dev/null

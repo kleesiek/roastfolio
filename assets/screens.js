@@ -8,24 +8,24 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const screens = [...document.querySelectorAll('.screen')];
     const stage = document.querySelector('.stage');
     const after = document.querySelector('.light');
-    // Snap from the hero through the six screens to the start of the next section; from there on, scroll freely.
-    // Scrolling back up past that start turns snapping on again, so one swipe brings back screen 6.
+    // Snap from the hero through the app screens to the start of the next section; from there on, scroll freely.
+    // Scrolling back up past that start turns snapping on again, so one swipe brings back the last screen.
     // On a large screen that section and the footer can be shorter than the screen: then the end of the page counts.
     const free = () => document.documentElement.classList.toggle('free', after.getBoundingClientRect().top <= 1 ||
       scrollY + innerHeight >= document.documentElement.scrollHeight - 1);
     const step = () => document.querySelector('.marks i').offsetHeight;  // one screen of scrolling per app screen
     const REST = 90;  // ms without scroll events = the page has come to rest (fallback where 'scrollend' is missing)
 
-    // Decode all six screenshots up front, so none is still loading while it fades in.
+    // Decode all screenshots up front, so none is still loading while it fades in.
     for (const img of document.querySelectorAll('.screen img')) img.decode().catch(() => {});
 
     let shown = -2, moved = 0, last = 0, timer = 0, log = null;
 
-    // Where the page is: index of the mark it rests on, -1 before the track, 6 after it, or null between marks.
+    // Where the page is: index of the mark it rests on, -1 before the track, screens.length after it, or null between marks.
     const where = () => {
       const top = track.getBoundingClientRect().top, h = step(), at = -top / h;
       if (top > 1) return -1;
-      // Past the last mark: like before the first, nothing shows. Screen 6 leaves the moment the section moves on,
+      // Past the last mark: like before the first, nothing shows. The last screen leaves the moment the section moves on,
       // just as screen 1 arrives only once the section has pinned. One swipe each way, no empty screen in between.
       if (at > screens.length - 1 + 0.08) return screens.length;
       const n = Math.round(at);

@@ -18,7 +18,8 @@ for line in (HERE / 'contact.txt').read_text().splitlines():
         key, value = line.split(':', 1)
         contact[key.strip()] = value.strip()
 MISSING = [k for k in ('Name', 'Email') if not contact.get(k)]
-MISSING += [f'screenshot {n}' for n in range(1, 7) if not (HERE / 'assets' / 'screens' / f'{n}.jpg').exists()]
+SCREENS = 7  # app screens on the home page: assets/screens/1.jpg to 7.jpg, one text each in T['en']['home']['screens']
+MISSING += [f'screenshot {n}' for n in range(1, SCREENS + 1) if not (HERE / 'assets' / 'screens' / f'{n}.jpg').exists()]
 WHO = html.escape(contact.get('Name') or '[Name]')
 # The email never appears whole in the pages or the repo, so address harvesters that read plain HTML find nothing.
 # contact.txt spells it out ("barista at roastfolio dot coffee"); the pages carry the parts and the written-out form,
@@ -152,18 +153,17 @@ nav a{min-height:44px;display:inline-flex;align-items:center}
 /* While flying back to the top, nothing may catch the page on the way: no snapping at all. */
 .js.flying{scroll-snap-type:none}
 /* At least one screen tall, so its start can always reach the top of the screen; on a tall desktop it was shorter,
-   and the page snapped to screen 6 and then slid on to the end of the page. */
+   and the page snapped to the last screen and then slid on to the end of the page. */
 .js .light{min-height:100lvh;display:grid;align-content:center}
 .js .hero,.js .light{scroll-snap-align:start}
 .js .show{padding:0}
-/* Six marks, one screen each, no empty lead-in or lead-out: one swipe from the hero to screen 1, one from screen 6 onward. */
+/* One mark per screen, no empty lead-in or lead-out: one swipe from the hero to screen 1, one from the last screen onward.
+   The track height and the marks are written below from the number of screens (MARKS). */
 /* lvh, the full screen with Safari's bar minimized: with svh each step was 40 px short of the screen on an iPhone,
-   so the next section peeked in below screen 6. The phone itself stays sized by svh, so it fits when the bar is out. */
-.js .track{position:relative;height:calc(6 * 100lvh)}
+   so the next section peeked in below the last screen. The phone itself stays sized by svh, so it fits when the bar is out. */
+/*MARKS*/
 .js .marks{display:block}
 .js .marks i{position:absolute;left:0;right:0;height:100lvh;scroll-snap-align:start;scroll-snap-stop:always;pointer-events:none}
-.js .marks i:nth-child(1){top:0}.js .marks i:nth-child(2){top:100lvh}.js .marks i:nth-child(3){top:200lvh}
-.js .marks i:nth-child(4){top:300lvh}.js .marks i:nth-child(5){top:400lvh}.js .marks i:nth-child(6){top:500lvh}
 .js .stage{position:sticky;top:0;height:100lvh;overflow:hidden}
 .js .stage .kicker{position:absolute;top:calc(1.4rem + env(safe-area-inset-top));left:0;right:0;margin:0;color:#f0c093;z-index:2;
   opacity:0;transform:translateY(2vh);transition:opacity .35s ease,transform .35s ease}
@@ -175,7 +175,7 @@ nav a{min-height:44px;display:inline-flex;align-items:center}
 .js .screen:nth-child(even){grid-template-columns:minmax(0,22rem) minmax(0,17rem)}
 .js .phone{width:min(17rem,calc((100svh - 7rem) * .46))}
 /* Leaving: quick and upward. Arriving: after a short pause, slow and from below. */
-/* will-change: Safari prepares all six layers up front, so the first fade forward is as smooth as the way back. */
+/* will-change: Safari prepares every screen's layers up front, so the first fade forward is as smooth as the way back. */
 .js .screen .phone,.js .screen .say>*{will-change:opacity,transform;opacity:0;transform:translateY(5vh) scale(.98);transition:opacity .35s ease,transform .35s ease}
 .js .screen.past .phone,.js .screen.past .say>*{transform:translateY(-5vh) scale(.98)}
 .js .screen.on .phone,.js .screen.on .say>*{opacity:1;transform:none;transition-property:opacity,transform;transition-duration:.8s,1s;transition-timing-function:ease,cubic-bezier(.2,.8,.2,1)}
@@ -228,23 +228,30 @@ T['en']['home'] = dict(
     title='Roastfolio: Coffee Log', h1='Roastfolio', sub='Remember every grind and dose.',
     lead='New bag of coffee, and you are back to guessing the grind. Or you had this one last spring and loved it, but was it 2.4 or 3.1? Write it down in Roastfolio. Next time you buy that coffee, you just look it up.',
     show_kicker='Inside the app',
+    # Headlines as in the App Store pictures (AppStore/pictures.sh in the app).
     screens=[('1', 'All your coffees', 'Every bag you bought, with its photo, on one shelf.'),
              ('2', 'The settings that worked', 'Grind, dose, time and taste, for each machine and grinder.'),
-             ('3', 'How fine was it again?', 'Set the grind with a loupe over the grounds, on your grinder’s own scale.'),
-             ('4', '18 grams. Or 18.1.', 'Pull the coffee up in the portafilter. Down to a tenth of a gram.'),
-             ('5', 'Turn it to 25 seconds', 'Turn the hand of the stopwatch to note how long the shot ran.'),
-             ('6', 'So, was it any good?', 'Rate it and note how it tasted, so the next bag starts where this one ended.')],
+             ('3', 'What grinder settings did you use?', 'Slide the loupe over the grounds, on your grinder’s own scale.'),
+             ('4', '18 grams. Or 18.5?', 'Pull the coffee up in the portafilter, to a tenth of a gram if you like.'),
+             ('5', 'Extraction time measured', 'Turn the hand of the stopwatch to note how long the shot ran.'),
+             ('6', 'And how much espresso?', 'Note what ended up in the glass. The brewing factor follows from it.'),
+             ('7', 'So, was it any good?', 'Rate it and note how it tasted, so the next bag starts where this one ended.')],
     cards_kicker='Made for more than one grinder',
-    features=[('Machines and grinders', 'Add as many as you have. Every grinder has its own scale, and the same coffee can have different settings on each.'),
+    features=[('Made for espresso', 'Grind, dose, time and how much espresso you got. For filter or French press, just note the grind and the dose.'),
+              ('Machines and grinders', 'Add as many as you have. Every grinder has its own scale, and the same coffee can have different settings on each.'),
               ('Private by design', 'No account, no ads, no tracking. Your coffees stay on your iPhone unless you turn on iCloud Sync.'),
               ('Backup and share', 'Export a backup whenever you like, or send a friend a picture of a coffee with its settings.'),
               ('Grams or ounces', 'In English and German, for iPhone with iOS 26 or later.')],
     free=('Free', 'No purchases, no subscription, no ads.'))
+assert len(T['en']['home']['screens']) == SCREENS, 'one text per screenshot'
+CSS = CSS.replace('/*MARKS*/', f'.js .track{{position:relative;height:calc({SCREENS} * 100lvh)}}\n'
+                  + ''.join(f'.js .marks i:nth-child({n + 1}){{top:{n * 100}lvh}}' for n in range(SCREENS)))
 T['en']['help'] = ('Help and contact', [
     ('Move to a new iPhone', 'Turn on iCloud Sync in Settings on both iPhones, then close and reopen the app. Or export a backup and import it on the new iPhone.'),
     ('Back up your coffees', 'Open Settings, then Manage data, then Export backup. The file is a JSON file that you save where you like. To restore it, choose Import backup in the same place.'),
     ('My coffees do not sync', 'Check that both iPhones use the same iCloud account and that iCloud has free space. A change to the switch counts from the next start of the app.'),
-    ('My grinder has another scale', 'Open Settings, choose your grinder and set the smallest value, the largest value and the step.'),
+    ('My grinder has another scale', 'Open Settings, then Equipment, and choose your grinder. Under Scale, set the smallest value, the largest value and the step.'),
+    ('I don’t note time or amount', 'Open Settings, then Dose and brewing, and turn off Extraction time or Brewing factor. You can also set your usual dose, time and factor there.'),
     ('Need more help? Write us', SUPPORTTAG + '. Please say which iPhone and which version you use. You find the version in the app under Settings.')])
 T['en']['privacy'] = ('Privacy policy', [
     ('In short', 'Roastfolio has no account, no ads and no tracking. We never get your coffees or photos.'),
@@ -289,7 +296,7 @@ def page(kind):
             return '<span class="ph">Screenshot missing. Run tools/screenshots.sh</span>'
         rows = ''.join(f'<li class="screen"><div class="phone">{phone(n, h)}</div><div class="say"><span class="num">0{n}</span><h3>{h}</h3><p>{t}</p></div></li>' for n, h, t in c['screens'])
         cards = ''.join(f'<div class="glass"><h3>{h}</h3><p>{t}</p></div>' for h, t in c['features'])
-        body = (f'<section class="show" aria-labelledby="show-h"><div class="track"><div class="stage"><p class="kicker" id="show-h">{c["show_kicker"]}</p><ul class="screens">{rows}</ul></div><div class="marks" aria-hidden="true">{"<i></i>" * 6}</div></div></section>'
+        body = (f'<section class="show" aria-labelledby="show-h"><div class="track"><div class="stage"><p class="kicker" id="show-h">{c["show_kicker"]}</p><ul class="screens">{rows}</ul></div><div class="marks" aria-hidden="true">{"<i></i>" * len(c["screens"])}</div></div></section>'
                 f'<section class="light" aria-labelledby="cards-h"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>'
                 f'<div class="wrap"><p class="kicker" id="cards-h">{c["cards_kicker"]}</p><div class="cards">{cards}</div>'
                 f'<div class="glass cta"><img src="/assets/icon-512.png" width="88" height="88" alt=""><div><h3>Roastfolio · {c["free"][0]}</h3><p>{c["free"][1]}</p></div>{button}</div></div></section>')

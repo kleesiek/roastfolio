@@ -1,4 +1,6 @@
-// Home page: the hero fits, and each of the six pinned app screens snaps in whole and undistorted.
+// Home page: the hero fits, and each pinned app screen snaps in whole and undistorted.
+// SCREENS: how many app screens the home page shows (build.py, SCREENS).
+const SCREENS = 7;
 import { test, expect } from '@playwright/test';
 
 const box = (page, selector) => page.locator(selector).first().evaluate(el => {
@@ -47,7 +49,12 @@ test('heading of the app screens is hidden until the first swipe', async ({ page
   await expect(page.locator('.stage')).not.toHaveClass(/live/);
 });
 
-for (let n = 1; n <= 6; n++) {
+test('there is one snap mark per app screen', async ({ page }) => {
+  await expect(page.locator('.screen')).toHaveCount(SCREENS);
+  await expect(page.locator('.marks i')).toHaveCount(SCREENS);
+});
+
+for (let n = 1; n <= SCREENS; n++) {
   test(`screen ${n} snaps in whole, undistorted, text before picture`, async ({ page }) => {
     await page.locator(`.marks i:nth-child(${n})`).evaluate(el => el.scrollIntoView({ block: 'start' }));
     const screen = page.locator(`.screen:nth-child(${n})`);
@@ -107,7 +114,7 @@ test('every swipe: the screen starts only once the page rests, always after the 
     })).observe(document.querySelector('.screens'), { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
   });
   // A swipe: the page glides for a while, ending somewhat before or past the next screen; snapping does the rest.
-  // Short and long glides, stopping short and overshooting, forward through all six and back again.
+  // Short and long glides, stopping short and overshooting, forward through all screens and back again.
   const glide = (to, ms) => page.evaluate(([to, ms]) => new Promise(done => {
     const from = scrollY, start = performance.now();
     const frame = now => {
@@ -119,7 +126,9 @@ test('every swipe: the screen starts only once the page rests, always after the 
   }), [to, ms]);
   const markTop = n => page.locator(`.marks i:nth-child(${n})`).evaluate(el => el.getBoundingClientRect().top + scrollY);
   const step = await page.locator('.marks i').first().evaluate(el => el.offsetHeight);
-  const route = [[1, -0.25, 500], [2, 0.2, 250], [3, 0, 900], [4, -0.1, 150], [5, 0.3, 600], [6, -0.2, 300], [5, 0.15, 400], [4, -0.3, 200]];
+  const pace = [[-0.25, 500], [0.2, 250], [0, 900], [-0.1, 150], [0.3, 600], [-0.2, 300], [0.1, 450]];
+  const forth = Array.from({ length: SCREENS }, (_, i) => [i + 1, ...pace[i % pace.length]]);
+  const route = [...forth, [SCREENS - 1, 0.15, 400], [SCREENS - 2, -0.3, 200]];
   const seen = [];
   for (const [n, off, ms] of route) {
     const before = await page.evaluate(() => t.on.length);
@@ -139,7 +148,7 @@ test('every swipe: the screen starts only once the page rests, always after the 
   expect(Math.max(...pauses) - Math.min(...pauses), `pauses ${pauses.map(Math.round)}`).toBeLessThanOrEqual(150);
 });
 
-test('after screen 6 the page scrolls freely, and one swipe up brings screen 6 back', async ({ page }) => {
+test('after the last screen the page scrolls freely, and one swipe up brings it back', async ({ page }) => {
   const glide = (to, ms) => page.evaluate(([to, ms]) => new Promise(done => {
     const from = scrollY, start = performance.now();
     const frame = now => {
@@ -150,9 +159,9 @@ test('after screen 6 the page scrolls freely, and one swipe up brings screen 6 b
     requestAnimationFrame(frame);
   }), [to, ms]);
   const top = sel => page.locator(sel).evaluate(el => el.getBoundingClientRect().top + scrollY);
-  await page.locator('.marks i:nth-child(6)').evaluate(el => el.scrollIntoView({ block: 'start' }));
-  await expect(page.locator('.screen:nth-child(6)')).toHaveClass(/\bon\b/);
-  // One swipe on: the next section arrives at the top (or the page ends, on a large screen), and screen 6 has left.
+  await page.locator(`.marks i:nth-child(${SCREENS})`).evaluate(el => el.scrollIntoView({ block: 'start' }));
+  await expect(page.locator(`.screen:nth-child(${SCREENS})`)).toHaveClass(/\bon\b/);
+  // One swipe on: the next section arrives at the top (or the page ends, on a large screen), and the last screen has left.
   const light = await top('.light');
   const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
   expect(max, 'the next section can reach the top of the screen').toBeGreaterThanOrEqual(light);
@@ -169,10 +178,10 @@ test('after screen 6 the page scrolls freely, and one swipe up brings screen 6 b
     await page.waitForTimeout(400);
     expect(await page.evaluate(() => Math.round(scrollY))).toBe(to);
   }
-  // Back up past its start: snapping is on again, and the page comes to rest on screen 6.
+  // Back up past its start: snapping is on again, and the page comes to rest on the last screen.
   const view = page.viewportSize();
   await glide(rest - view.height * 0.7, 300);
-  await expect(page.locator('.screen:nth-child(6)')).toHaveClass(/\bon\b/);
+  await expect(page.locator(`.screen:nth-child(${SCREENS})`)).toHaveClass(/\bon\b/);
   await expect(page.locator('html')).not.toHaveClass(/\bfree\b/);
 });
 
@@ -180,7 +189,7 @@ test.describe('with Reduce Motion', () => {
   test.use({ reducedMotion: 'reduce' });
   test('screens are a plain list, all visible and undistorted', async ({ page }) => {
     await expect(page.locator('html')).not.toHaveClass(/\bjs\b/);
-    for (let n = 1; n <= 6; n++) {
+    for (let n = 1; n <= SCREENS; n++) {
       const img = page.locator(`.screen:nth-child(${n}) .phone img`);
       await img.scrollIntoViewIfNeeded();
       await expect(img).toBeVisible();

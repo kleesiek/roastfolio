@@ -10,8 +10,8 @@ Website for the Roastfolio iPhone app, [roastfolio.coffee](https://roastfolio.co
 
 - `contact.txt`: name and email (required) and address (optional), shown on the privacy and legal pages. While name or email is empty, `python3 build.py` builds only a marked draft into `draft/`.
 - `build.py`: all texts and the stylesheet. Run `python3 build.py`, no dependencies. Output goes to `public/`.
-- `assets/`: app icon, favicons, the cup and the grounds from the app.
-- `assets/screens/1.jpg` to `6.jpg`: real app screens, made by `tools/screenshots.sh <path to roastfolio-ios>` in Terminal on a Mac with Xcode. It runs the app's store screenshot test with the invented sample coffees. Until all six exist, only a draft is built.
+- `assets/`: app icon and favicons (exported from the app's `Kaffee/Resources/AppIcon.icon` with Icon Composer's `ictool`), the cup and the grounds.
+- `assets/screens/1.jpg` to `7.jpg`: real app screens, made by `tools/screenshots.sh <path to roastfolio-ios>` in Terminal on a Mac with Xcode (with the Metal toolchain: `xcodebuild -downloadComponent MetalToolchain`). It runs the app's store screenshot test with the invented sample coffees. Until all seven exist, only a draft is built. The count is `SCREENS` in `build.py` and in `tests/home.spec.mjs`.
 - `APP_STORE_URL` in `build.py`: fill in when the app is live. The home page then shows the download button instead of "Coming soon".
 - Texts for the privacy and legal pages match the in-app texts in the app repo (`Kaffee/Views/Settings`, `Localizable.xcstrings`). Change both together.
 
