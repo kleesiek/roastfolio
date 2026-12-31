@@ -4,10 +4,17 @@ import { base, edit } from '../lib/site.js';
 
 const r = (n) => Math.round(n * 10) / 10;
 
-// An e-mail link written as character codes: a browser reads it as usual, simple spam robots do not.
-const encode = (s) => Array.from(s, (c) => `&#${c.codePointAt(0)};`).join('');
+// An e-mail address that never stands whole in the page: it carries only its parts and the spelled-out form
+// ("support at roastfolio dot coffee"); /mail.js joins them into a mailto link in the browser.
+// Without the script the spelled-out form stays, which a person can still read.
 export function Mail({ address, at }) {
-  return <span {...(at ? edit(at) : {})} dangerouslySetInnerHTML={{ __html: `<a href="${encode(`mailto:${address}`)}">${encode(address)}</a>` }} />;
+  const [user, domain = ''] = address.split('@');
+  const labels = domain.split('.');
+  return (
+    <a className="mail" data-u={user} data-d={[...labels].reverse().join(' ')} {...(at ? edit(at) : {})}>
+      {`${user} at ${labels.join(' dot ')}`}
+    </a>
+  );
 }
 
 // The scale under the portafilter: a long tick every fifth step, cut off by both edges of the screen.

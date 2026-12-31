@@ -3,6 +3,7 @@
 // <script> tags (inline and external), script preloads, the RSC payload files (*.txt) and the JS chunks.
 // What stays: HTML, the one CSS file, fonts and images.
 // Result: no inline scripts (a strict CSP works), no framework JS, pages of a few kB.
+// Kept: a script tag marked data-keep (only /mail.js, which turns the email addresses into links).
 // If a site ever needs a client component ("use client"), remove this step from package.json.
 import { readdirSync, readFileSync, writeFileSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,7 +16,7 @@ for (const f of walk(OUT)) {
   else if (f.startsWith(join(OUT, '_next/static/')) && f.endsWith('.js')) rmSync(f);
   else if (f.endsWith('.html')) {
     const html = readFileSync(f, 'utf8')
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, (tag) => (/^<script\b[^>]*\bdata-keep\b[^>]*>/.test(tag) ? tag : ''))
       .replace(/<link rel="(preload|modulepreload)" as="script"[^>]*>|<link rel="preconnect"[^>]*>|<meta name="next-size-adjust"[^>]*>/g, '');
     writeFileSync(f, html);
   }
