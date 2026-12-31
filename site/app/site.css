@@ -65,17 +65,8 @@
   --fade: linear-gradient(transparent, #000 9%, #000 96%, transparent);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --c-paper: #1b0f09;
-    --c-paper-2: #24140c;
-    --c-ink: #f3e3d0;
-    --c-quiet: #cdb199;
-    --c-link: var(--c-crema);
-    --c-rule: #5a3d29;
-    --c-deep: #100804;
-  }
-}
+/* Light only: the site keeps its paper colours in dark mode too, and tells the browser so (forms, scroll bars). */
+:root { color-scheme: light only; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
