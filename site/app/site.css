@@ -31,6 +31,7 @@
   --c-app-shadow: rgb(0 0 0 / 0.5);
   --c-sheet-shadow: rgb(58 29 14 / 0.22);
   --c-banner: rgb(251 243 232 / 0.94);
+  --c-banner-ink: #24130b;
   --c-island: #050302;
   --c-foot-rule: rgb(247 233 216 / 0.22);
 
@@ -59,6 +60,7 @@
   --s-gap: 1.5rem;
   --s-wide: clamp(2.5rem, 7vw, 7rem);
   --s-lift: clamp(6rem, 18svh, 12rem);
+  --r-sheet: 1.75rem;
   --s-section: clamp(5rem, 9vw, 8rem);
   --w-page: 64rem;
   --w-phone: 19rem;
@@ -101,6 +103,8 @@ address { font-style: normal; }
 .foot ul { display: flex; flex-wrap: wrap; gap: 0 var(--s-gap); margin: 0; padding: 0; list-style: none; }
 .foot a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--c-cream); }
 .foot a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
+/* After „Contact“ (the write-to-us part is the target) „Help“ is not marked as where you are. */
+body:has(#schreiben:target) .foot a[aria-current] { text-decoration-thickness: auto; }
 .to-top svg { display: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Not a button: the app's own icon with the words beside it. */
@@ -118,7 +122,7 @@ address { font-style: normal; }
 #start .words > div p + p::before { content: ' '; }
 #start .words > div { max-width: 36rem; font-size: var(--t-hero-text); line-height: 1.5; }
 /* „Coming soon“ arrives like a notification from the app. */
-:is(#start, #kostenlos) .words .soon { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0 0.75rem; width: 100%; max-width: 22rem; margin-top: 0.25rem; padding: 0.625rem 1rem; border-radius: 1.375rem; color: var(--c-ink); background: var(--c-banner); box-shadow: 0 0.75rem 2rem var(--c-app-shadow); font-size: var(--t-small); font-weight: 400; line-height: 1.35; text-align: left; animation: banner 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.2) 1.4s backwards; }
+:is(#start, #kostenlos) .words .soon { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0 0.75rem; width: 100%; max-width: 22rem; margin-top: 0.25rem; padding: 0.625rem 1rem; border-radius: 1.375rem; color: var(--c-banner-ink); background: var(--c-banner); box-shadow: 0 0.75rem 2rem var(--c-app-shadow); font-size: var(--t-small); font-weight: 400; line-height: 1.35; text-align: left; animation: banner 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.2) 1.4s backwards; }
 :is(#start, #kostenlos) .words .soon::before { grid-row: 1 / span 2; align-self: center; width: 2.5rem; height: 2.5rem; box-shadow: none; }
 :is(#start, #kostenlos) .words .soon::after { content: attr(data-app); grid-column: 2; grid-row: 1; font-weight: 700; }
 #start .picture { grid-column: 1; grid-row: 1; position: relative; min-height: 9rem; }
@@ -214,7 +218,8 @@ address { font-style: normal; }
 #rezept { background: var(--c-paper-2); }
 
 /* The grind: the grinder pours onto the grounds, which carry on into the dark section. */
-#mahlgrad { padding-top: 0; color: var(--c-cream); background: var(--c-deep); }
+/* Its top edge is paper like the part above: between screen pixels the dark would otherwise show as a fine line. */
+#mahlgrad { padding-top: 0; color: var(--c-cream); background: linear-gradient(var(--c-paper-2) 0.5rem, var(--c-deep) 0.5rem); }
 .grind { --w-mill: clamp(7.5rem, 12vw, 10.5rem); position: relative; height: calc(var(--w-mill) * 3); margin-bottom: var(--s-wide); overflow: clip; background: linear-gradient(var(--c-paper-2) 90%, var(--c-deep) 90%); }
 .grind > span { position: absolute; }
 .grind-mill { z-index: 2; top: 1rem; left: calc(50% - var(--w-mill) / 2); width: var(--w-mill); aspect-ratio: 396 / 646; background-size: 100% 100%; animation: grind-shake 0.24s linear infinite; }
@@ -276,8 +281,10 @@ address { font-style: normal; }
 
 /* "How much espresso" has the colour of an espresso. The wave hangs from the stopwatch section in its colour (upside
    down); at the bottom the light rating section rises as an arch, and the five beans sit on its edge. */
-#menge { color: var(--c-cream); background: var(--c-espresso); padding-top: 0; padding-bottom: 0; }
-.pour { height: clamp(8rem, 15vw, 13rem); margin: -1px calc(50% - 50vw) var(--s-wide); overflow: clip; transform: scaleY(-1); }
+#menge { color: var(--c-cream); background: linear-gradient(var(--c-accent) 0.5rem, var(--c-espresso) 0.5rem); padding-top: 0; padding-bottom: 0; }
+.pour { position: relative; height: clamp(8rem, 15vw, 13rem); margin: -1px calc(50% - 50vw) var(--s-wide); overflow: clip; transform: scaleY(-1); }
+/* A strip of coffee over its upper edge (the lower one before the flip): the two waves end there and leave a light line. */
+.pour::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 0.25rem; background: var(--c-accent); }
 .pour svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .pour .crema { fill: var(--c-crema-deep); }
 .pour .coffee { fill: var(--c-accent); }
@@ -342,6 +349,15 @@ address { font-style: normal; }
 #schreiben.text h2 { margin-bottom: var(--s-gap); font-size: var(--t-call); line-height: 1.1; text-wrap: wrap; max-width: 14ch; }
 #schreiben.text .body { grid-column: 1; }
 #schreiben a { color: var(--c-crema); font-size: var(--t-lead); font-weight: 700; }
+/* Help, Privacy and Legal: the dark roast of the first page, the page’s name, and along the lower edge the app’s grind
+   scale, small. Its marker stands where the name begins. */
+:is(#hilfe, #datenschutz, #rechtliches) { margin-top: -1px; padding: var(--s-wide) 0 calc(var(--r-sheet) + 0.875rem); color: var(--c-cream); background: var(--c-roast-top); }
+:is(#hilfe, #datenschutz, #rechtliches) h1 { font-size: var(--t-h1); }
+:is(#hilfe, #datenschutz, #rechtliches) .ruler { height: 2.25rem; margin-block: var(--s-gap) 0; }
+:is(#hilfe, #datenschutz, #rechtliches) .ruler svg { transform: scaleY(0.375); transform-origin: top; }
+:is(#hilfe, #datenschutz, #rechtliches) .ruler path { stroke: var(--c-cream-quiet); stroke-width: 2; opacity: 0.4; }
+:is(#hilfe, #datenschutz, #rechtliches) .pointer { left: max(var(--s-edge), (100% - var(--w-page)) / 2); width: 0.25rem; background: var(--c-crema); }
+:is(#hilfe, #datenschutz, #rechtliches) + * { position: relative; margin-top: calc(-1 * var(--r-sheet)); border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--c-paper); }
 
 /* Privacy, Legal, 404 */
 .legal .prose { max-width: calc(44rem + 2 * var(--s-edge)); margin: 0 auto; padding: var(--s-wide) var(--s-edge) var(--s-section); }
@@ -486,7 +502,9 @@ address { font-style: normal; }
   /* Foot on phones: the links and an arrow to the top in one line, the copyright under a fine rule. */
   .foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem var(--s-gap); padding: 1.5rem var(--s-edge); }
   .foot nav { grid-column: 1; grid-row: 1; }
+  .foot ul { column-gap: min(var(--s-gap), 10vw - 1.25rem); }
   .foot nav a { text-decoration: none; font-weight: 600; }
+  body:has(#schreiben:target) .foot nav a[aria-current] { text-decoration: none; }
   .to-top { grid-column: 2; grid-row: 1; }
   .to-top a { justify-content: center; width: 2.75rem; border: 1.5px solid var(--c-foot-rule); border-radius: 50%; }
   .to-top svg { display: block; }

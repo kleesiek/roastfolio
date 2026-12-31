@@ -44,6 +44,9 @@ export function Img({ img: r, sizes = '100vw', eager, className, at }) {
   );
 }
 
+// The heads of Help, Privacy and Legal are dark, like the first page.
+const DARK_HEADS = ['hilfe', 'datenschutz', 'rechtliches'];
+
 // „Coming soon“ is the optional accent line: it stands under the text. The button appears once there is a link.
 function Hero({ id, d, h1, at }) {
   const H = h1 ? 'h1' : 'h2';
@@ -178,16 +181,22 @@ export function Blocks({ page }) {
   );
 }
 
-// The website is in English only. The menu has every page; Privacy and Legal stand in the footer too.
+// The website is in English only. The menu has every page; Help, Privacy and Legal stand in the footer too.
+// „Contact“ there leads straight to the write-to-us part of the help page.
 const IN_FOOTER = ['privacy', 'legal'];
 export function Shell({ current, children }) {
   const link = (p) => <li key={p.slug}><a href={href(pagePath(p.slug))} aria-current={p.slug === current ? 'page' : undefined}>{p.title}</a></li>;
   const nav = pages.filter((p) => p.slug).map(link);
   const legal = pages.filter((p) => IN_FOOTER.includes(p.slug)).map(link);
+  const help = pages.find((p) => p.slug === 'help');
+  const write = help?.blocks?.some((b) => b.id === 'schreiben') ? '/help#schreiben' : '/help';
+  // A page that opens dark has its menu in the same colour.
+  const opening = pages.find((p) => p.slug === current)?.blocks?.[0]?.id;
+  const dark = current === '' || DARK_HEADS.includes(opening);
   return (
     <>
       <a className="skip" href="#inhalt">Skip to content</a>
-      <header className={current === '' ? 'top on-roast' : 'top'}>
+      <header className={dark ? 'top on-roast' : 'top'}>
         <a className="brand" href={href('/')}>
           <img src={`${base}/logo-cup.png`} alt="Roastfolio logo" width="227" height="192" />
           <span {...edit('settings.name')}>{settings.name}</span>
@@ -205,7 +214,8 @@ export function Shell({ current, children }) {
         {owner.name && <p className="copy">© 2026 <Mark at="settings.owner.name">{owner.name}</Mark></p>}
         <nav aria-label="Contact and legal">
           <ul>
-            {pages.some((p) => p.slug === 'help') && <li><a href={href('/help')}>Contact</a></li>}
+            {help && link(help)}
+            {help && <li><a href={href(write)}>Contact</a></li>}
             {legal}
           </ul>
         </nav>
