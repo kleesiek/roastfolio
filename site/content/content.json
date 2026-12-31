@@ -3,34 +3,10 @@
   "settings": {
     "name": "Roastfolio",
     "accent": "#6e3212",
-    "contact_from": "",
-    "impressum": {
+    "owner": {
       "name": "Linus and Jens Kleesiek",
-      "legal_form": "einzel",
-      "street": "",
-      "zip": "",
-      "city": "",
-      "email": "barista at roastfolio dot coffee",
-      "phone": "",
-      "second_contact": "",
-      "register_court": "",
-      "register_number": "",
-      "managing_director": "",
-      "vat_id": ""
-    },
-    "privacy": {
-      "hosting_note": ""
-    },
-    "hours": {
-      "mo": "",
-      "di": "",
-      "mi": "",
-      "do": "",
-      "fr": "",
-      "sa": "",
-      "so": ""
-    },
-    "notice": ""
+      "email": "barista at roastfolio dot coffee"
+    }
   },
   "pages": [
     {

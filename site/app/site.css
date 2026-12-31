@@ -80,7 +80,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body { margin: 0; overflow-wrap: break-word; color: var(--c-ink); background: var(--c-paper); font: var(--t-text)/1.55 var(--f-text); }
-/* A short page (404, Impressum) fills the screen: the footer stands at its lower edge, with nothing below. */
+/* A short page (404, Legal) fills the screen: the footer stands at its lower edge, with nothing below. */
 body { display: flex; flex-direction: column; min-height: 100svh; }
 main { flex: 1 0 auto; width: 100%; overflow: clip; }
 main:focus { outline: none; }
@@ -105,7 +105,6 @@ address { font-style: normal; }
 .top ul { display: flex; gap: var(--s-gap); margin: 0; padding: 0; list-style: none; }
 .top nav a:hover, .top nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
 .on-roast { position: relative; z-index: 1; color: var(--c-cream); background: var(--c-roast-top); box-shadow: 0 2px 0 var(--c-roast-top); }
-.notice { margin: 0; padding: 0.75rem var(--s-edge); background: var(--c-paper-2); }
 .foot { position: relative; margin-top: -1px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem var(--s-gap); padding: 2rem max(var(--s-edge), (100% - var(--w-page)) / 2); color: var(--c-cream-quiet); background: var(--c-deep); font-size: var(--t-small); }
 .foot p { margin: 0; }
 .foot ul { display: flex; flex-wrap: wrap; gap: 0 var(--s-gap); margin: 0; padding: 0; list-style: none; }
@@ -353,15 +352,13 @@ address { font-style: normal; }
 #schreiben.text .body { grid-column: 1; }
 #schreiben a { color: var(--c-crema); font-size: var(--t-lead); font-weight: 700; }
 
-/* Impressum, Datenschutz, 404 */
+/* Privacy, Legal, 404 */
 .legal .prose { max-width: calc(44rem + 2 * var(--s-edge)); margin: 0 auto; padding: var(--s-wide) var(--s-edge) var(--s-section); }
 .legal h1 { font-size: var(--t-legal); font-stretch: 100%; margin-bottom: var(--s-gap); } /* legal and error page headings in one piece, also on the phone */
 .legal h2 { margin: 2.5rem 0 0.75rem; font-size: var(--t-h3); line-height: 1.2; }
 
 /* Blocks not used yet */
-.image, .gallery, .contact { margin: 0; padding: var(--s-section) var(--s-edge); }
-.gallery ul { display: flex; flex-wrap: wrap; gap: var(--s-gap); margin: 0; padding: 0; list-style: none; }
-.gallery li { flex: 1 1 16rem; }
+.image { margin: 0; padding: var(--s-section) var(--s-edge); }
 
 /* While scrolling: each part opens out to full width, its words and iPhone rise into place, the cup sinks away. */
 @property --in { syntax: '<number>'; inherits: false; initial-value: 1; }

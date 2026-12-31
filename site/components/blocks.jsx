@@ -1,8 +1,8 @@
 // Block data shapes and the rules every component keeps. An empty optional field renders no element.
-// Editable text gets {...edit(path, kind)}, fixed text gets nothing. Business facts use <Fact />. Every block's outer
+// Editable text gets {...edit(path, kind)}, fixed text gets nothing. The owner's name and email come from settings.owner. Every block's outer
 // element carries its id: site.css and inner links find it there.
-import { settings, pages, href, pagePath, paragraphs, image, base, preview, edit, has, topFacts, documents } from '../lib/site.js';
-import { Fact, Mark } from './fact.jsx';
+import { settings, pages, href, pagePath, paragraphs, image, base, preview, edit, has, owner } from '../lib/site.js';
+import { Mark } from './fact.jsx';
 import { Mail, Band, Brew, Steam, Ruler, HomeScreen, Kit, Tapped } from './drawings.jsx';
 
 // The header picture that was taken apart for the moving first screen. Another picture is shown as it is.
@@ -72,13 +72,13 @@ const MAIL_BELOW = ['kontakt', 'verantwortlich'];
 
 // `bare`: the heading is shown by the step that follows (see TextImage).
 function TextBlock({ id, d, at, bare }) {
-  const email = MAIL_BELOW.includes(id) && topFacts.email;
+  const email = MAIL_BELOW.includes(id) && owner.email;
   return (
     <section className="text" id={id}>
       {!bare && has(d.title) && <h2 {...edit(`${at}.title`)}>{d.title}</h2>}
       <div className="body">
         <Text text={d.body} at={`${at}.body`} />
-        {email && <p><Mail address={email} at="settings.impressum.email" /></p>}
+        {email && <p><Mail address={email} at="settings.owner.email" /></p>}
       </div>
     </section>
   );
@@ -135,18 +135,6 @@ function TextImage({ id, d, at, lead }) {
   );
 }
 
-function Gallery({ id, d, at }) {
-  // `i` is the place in content.json, also when a broken picture before it is left out.
-  const imgs = (d.images || []).map((r, i) => [r, i]).filter(([r]) => image(r));
-  if (!imgs.length) return null;
-  return (
-    <section className="gallery" id={id}>
-      {has(d.title) && <h2 {...edit(`${at}.title`)}>{d.title}</h2>}
-      <ul>{imgs.map(([r, i]) => <li key={i}><Img img={r} at={`${at}.images.${i}`} /></li>)}</ul>
-    </section>
-  );
-}
-
 // News or blog: the one block whose entries can be added and removed.
 function Posts({ id, d, at }) {
   const entries = d.entries || [];
@@ -168,34 +156,7 @@ function Posts({ id, d, at }) {
   );
 }
 
-// A contact block says which facts it shows by having the key; the value stays empty.
-function ContactLines({ d }) {
-  const show = (key, value) => key in d && Boolean(d[key] || value);
-  const address = show('address', topFacts.street);
-  const phone = show('phone', topFacts.phone);
-  const email = show('email', topFacts.email);
-  if (!address && !phone && !email) return null;
-  return (
-    <address>
-      {address && (d.address ? <Text text={d.address} /> : <p><Fact is="address" /></p>)}
-      {phone && <p>Phone: {d.phone ? <a href={`tel:${d.phone.replace(/[^0-9+]/g, '')}`}>{d.phone}</a> : <Fact is="phone" />}</p>}
-      {email && <p>Email: {d.email ? <a href={`mailto:${d.email}`}>{d.email}</a> : <Fact is="email" />}</p>}
-    </address>
-  );
-}
-
-function Contact({ id, d, at }) {
-  return (
-    <section className="contact" id={id}>
-      {has(d.title) && <h2 {...edit(`${at}.title`)}>{d.title}</h2>}
-      <Text text={d.text} at={`${at}.text`} />
-      <ContactLines d={d} />
-      <Fact is="hours" />
-    </section>
-  );
-}
-
-const TYPES = { hero: Hero, text: TextBlock, image: ImageBlock, text_image: TextImage, gallery: Gallery, contact: Contact, posts: Posts };
+const TYPES = { hero: Hero, text: TextBlock, image: ImageBlock, text_image: TextImage, posts: Posts };
 
 // The first block is the page's h1 when it is a hero; otherwise the page title is.
 export function Blocks({ page }) {
@@ -217,14 +178,12 @@ export function Blocks({ page }) {
   );
 }
 
-// The website is in English only; the owner took the German Impressum and Datenschutz pages out. The menu has every page;
-// Privacy and Legal stand in the footer too.
+// The website is in English only. The menu has every page; Privacy and Legal stand in the footer too.
 const IN_FOOTER = ['privacy', 'legal'];
 export function Shell({ current, children }) {
   const link = (p) => <li key={p.slug}><a href={href(pagePath(p.slug))} aria-current={p.slug === current ? 'page' : undefined}>{p.title}</a></li>;
   const nav = pages.filter((p) => p.slug).map(link);
   const legal = pages.filter((p) => IN_FOOTER.includes(p.slug)).map(link);
-  const owner = settings.impressum?.name;
   return (
     <>
       <a className="skip" href="#inhalt">Skip to content</a>
@@ -235,7 +194,6 @@ export function Shell({ current, children }) {
         </a>
         {nav.length > 0 && <nav aria-label="Main menu"><ul>{nav}</ul></nav>}
       </header>
-      {settings.notice && <p className="notice" {...edit('settings.notice')}>{settings.notice}</p>}
       <main id="inhalt" tabIndex={-1} {...(preview ? { 'data-edit-page': current } : {})}>{children}</main>
       <footer className="foot">
         <p className="to-top">
@@ -244,14 +202,11 @@ export function Shell({ current, children }) {
             <span>Back to top</span>
           </a>
         </p>
-        {owner && <p className="copy">© 2026 <Mark at="settings.impressum.name">{owner}</Mark></p>}
+        {owner.name && <p className="copy">© 2026 <Mark at="settings.owner.name">{owner.name}</Mark></p>}
         <nav aria-label="Contact and legal">
           <ul>
             {pages.some((p) => p.slug === 'help') && <li><a href={href('/help')}>Contact</a></li>}
             {legal}
-            {documents.map((d) => (
-              <li key={d.slug}><a href={href(`/${d.slug}`)} aria-current={current === d.slug ? 'page' : undefined}>{d.title}</a></li>
-            ))}
           </ul>
         </nav>
       </footer>

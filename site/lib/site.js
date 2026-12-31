@@ -22,30 +22,8 @@ export const edit = (path, kind = 'text') => (marked ? { 'data-edit': path, 'dat
 // An optional text that was emptied: a preview keeps its (empty) place so it can be written again on the page.
 export const has = (value) => Boolean(value) || (preview && value === '');
 
-// The contact facts live once, in settings.
-export const topFacts = settings.impressum || {};
-
-const DAYS = [['mo', 'Montag'], ['di', 'Dienstag'], ['mi', 'Mittwoch'], ['do', 'Donnerstag'], ['fr', 'Freitag'], ['sa', 'Samstag'], ['so', 'Sonntag']];
-// settings.hours -> rows like {days: 'Montag – Freitag', time: '10:00–18:00 Uhr'}; equal days in a row are joined.
-export function openingHours() {
-  const rows = [];
-  let last = null;
-  for (const [key, name] of DAYS) {
-    const value = settings.hours?.[key] || '';
-    if (value && last && last.value === value) last.to = name;
-    else if (value) rows.push((last = { value, from: name, to: name }));
-    if (!value) last = null;
-  }
-  return rows.map((r) => ({
-    days: r.from === r.to ? r.from : `${r.from} – ${r.to}`,
-    time: r.value === 'geschlossen' ? 'geschlossen' : `${r.value.replaceAll('-', '–')} Uhr`,
-  }));
-}
-
-// Further legal pages from Top-Informationen (AGB, Widerrufsbelehrung, …): plain text or a PDF, written by the
-// business. One without either is not shown.
-export const documents = (settings.documents || []).filter((d) => d.slug && ((d.text || '').trim() || d.file));
-export const pdfHref = (ref) => (ref && content.assets?.[ref.asset]?.src ? base + content.assets[ref.asset].src : null);
+// Who runs the site: name and email, kept once in settings.owner.
+export const owner = settings.owner || {};
 
 export const siteUrl = `https://${content.domain || 'localhost'}`;
 
@@ -59,8 +37,6 @@ export function href(link) {
 }
 
 export const pagePath = (slug) => (slug ? `/${slug}/` : '/');
-export const hasContact = pages.some((p) => (p.blocks || []).some((b) => b.type === 'contact'));
-export const contactPage = pages.find((p) => (p.blocks || []).some((b) => b.type === 'contact'));
 
 // Multi-line text: blank lines separate paragraphs, single newlines become line breaks.
 export function paragraphs(text) {

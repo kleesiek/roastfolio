@@ -1,5 +1,8 @@
 name: Publish website
 
+# Builds the new design in site/ (Next.js, static export) and publishes site/out on every push to master.
+# The old site (build.py, public/, tests/) is no longer built or tested here.
+
 on:
   push:
     branches: [master]
@@ -20,38 +23,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-      - name: Build
-        run: python3 build.py
-      - name: Refuse to publish a draft
-        run: |
-          if [ ! -d public ]; then
-            echo "::error::contact.txt is incomplete, so only a draft was built. Fill in Name and Email, and add the six screenshots."
-            exit 1
-          fi
-      # Layout and scroll tests in WebKit on phones, iPad and desktop. A failure stops publishing.
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: tests/package-lock.json
-      - name: Test
-        working-directory: tests
-        timeout-minutes: 15
+          cache-dependency-path: site/package-lock.json
+      - name: Build
+        working-directory: site
+        timeout-minutes: 10
         run: |
           npm ci
-          npx playwright install --with-deps webkit
-          npx playwright test
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: test-results
-          path: tests/test-results
+          npm run build
+      # Not the old layout tests: only that every page and the domain files are there, so a broken build is not published.
+      - name: Check the build
+        working-directory: site/out
+        run: |
+          for f in index.html help/index.html privacy/index.html legal/index.html 404.html CNAME robots.txt sitemap.xml; do
+            [ -s "$f" ] || { echo "::error::$f is missing from the build"; exit 1; }
+          done
+          [ "$(cat CNAME)" = "roastfolio.coffee" ] || { echo "::error::CNAME does not say roastfolio.coffee"; exit 1; }
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: public
+          path: site/out
 
   deploy:
     needs: build
