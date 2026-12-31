@@ -1,0 +1,540 @@
+/* Roastfolio. Idea: every step of a shot gets its own instrument from the app, at full page size: the grounds under
+   the loupe, the scale, the stopwatch, the coffee running into the glass, the five beans.
+   Three rules of this look:
+   1. Flat coffee tones from the app, one per section; big wide headlines in the system font; lots of room.
+   2. One drawing per step, cut off only by the edges of the screen, never behind words.
+   3. The iPhone frame stays upright and whole: no shadow, nothing over it (Apple asks for that).
+   Names: --c-… colours, --f-… fonts, --t-… type sizes, --s-… gaps. Phones are max-width 640px.
+   settings.accent arrives on <html> as --c-accent, --c-accent-ink and --c-on-accent. */
+
+@property --g { syntax: '<integer>'; inherits: true; initial-value: 180; }
+@property --grow { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --pouring { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --sec { syntax: '<number>'; inherits: true; initial-value: 25; }
+
+:root {
+  --c-paper: #e9d6bf;
+  --c-paper-2: #f4e8d8;
+  --c-ink: #24130b;
+  --c-quiet: #57392a;
+  --c-link: var(--c-accent-ink);
+  --c-rule: #c9ab8b;
+  --c-deep: #1b0f09;
+  --c-espresso: #3a1d0e;
+  --c-roast-top: #5a321c;
+  --c-roast: #65391f;
+  --c-cream: #f7e9d8;
+  --c-cream-quiet: #dcc3aa;
+  --c-crema: #e0a878;
+  --c-crema-deep: #b9773f;
+
+  --c-app-shadow: rgb(0 0 0 / 0.5);
+  --c-sheet-shadow: rgb(58 29 14 / 0.22);
+  --c-banner: rgb(251 243 232 / 0.94);
+  --c-island: #050302;
+  --c-foot-rule: rgb(247 233 216 / 0.22);
+
+  --f-display: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --f-text: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  --t-dial: 50px;
+  --t-hero: max(1.75rem, min(3.4vw, 6svh, 3.5rem));
+  --t-hero-text: clamp(0.9375rem, 2.3svh, 1.25rem);
+  --t-hero-side: clamp(2.25rem, 5.2vw, 3.75rem);
+  --h-top: 4.75rem;
+  --h-foot: 6.5625rem;
+  --c-glow: #7b472b;
+  --t-small: 0.9375rem;
+  --t-text: 1.0625rem;
+  --t-lead: 1.3125rem;
+  --t-h3: 1.5rem;
+  --t-h2: clamp(2.25rem, 4.7vw, 4.25rem);
+  --t-h1: clamp(2.75rem, 6.4vw, 5.25rem);
+  --t-legal: clamp(1.5rem, 6.4vw, 2.5rem);
+  --t-call: clamp(1.625rem, 7vw, 3.5rem);
+  --t-zeit: min(var(--t-h2), 11.8cqi); /* "time measured" stays on one line beside the stopwatch */
+  --t-end: clamp(1.75rem, 7.2vw, 5.5rem);
+
+  --s-edge: clamp(1.5rem, 5vw, 5rem);
+  --s-gap: 1.5rem;
+  --s-wide: clamp(2.5rem, 7vw, 7rem);
+  --s-lift: clamp(6rem, 18svh, 12rem);
+  --s-section: clamp(5rem, 9vw, 8rem);
+  --w-page: 64rem;
+  --w-phone: 19rem;
+  --fade: linear-gradient(transparent, #000 9%, #000 96%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-paper: #1b0f09;
+    --c-paper-2: #24140c;
+    --c-ink: #f3e3d0;
+    --c-quiet: #cdb199;
+    --c-link: var(--c-crema);
+    --c-rule: #5a3d29;
+    --c-deep: #100804;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; overflow-wrap: break-word; color: var(--c-ink); background: var(--c-paper); font: var(--t-text)/1.55 var(--f-text); }
+/* A short page (404, Impressum) fills the screen: the footer stands at its lower edge, with nothing below. */
+body { display: flex; flex-direction: column; min-height: 100svh; }
+main { flex: 1 0 auto; width: 100%; overflow: clip; }
+main:focus { outline: none; }
+h1, h2, h3 { margin: 0; font-family: var(--f-display); font-weight: 800; font-stretch: 122%; line-height: 1.06; text-wrap: balance; }
+h1 { font-size: var(--t-h1); line-height: 1.02; }
+h2 { font-size: var(--t-h2); }
+h3 { font-size: var(--t-h3); line-height: 1.2; }
+p { margin: 0 0 1em; text-wrap: pretty; }
+p:last-child { margin-bottom: 0; }
+a { color: var(--c-link); text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--c-crema-deep); outline-offset: 3px; }
+img { display: block; max-width: 100%; height: auto; }
+address { font-style: normal; }
+.skip { position: absolute; left: 1rem; top: -10rem; z-index: 10; padding: 0.75rem 1rem; color: var(--c-ink); background: var(--c-paper-2); }
+.skip:focus { top: 0.5rem; }
+
+/* Head and foot */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem var(--s-gap); padding: 1rem max(var(--s-edge), (100% - var(--w-page)) / 2); }
+.top a { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; text-decoration: none; }
+.brand { gap: 0.625rem; font-size: var(--t-lead); font-weight: 800; font-stretch: 122%; }
+.brand img { width: auto; height: 2.25rem; }
+.top ul { display: flex; gap: var(--s-gap); margin: 0; padding: 0; list-style: none; }
+.top nav a:hover, .top nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
+.on-roast { position: relative; z-index: 1; color: var(--c-cream); background: var(--c-roast-top); box-shadow: 0 2px 0 var(--c-roast-top); }
+.notice { margin: 0; padding: 0.75rem var(--s-edge); background: var(--c-paper-2); }
+.foot { position: relative; margin-top: -1px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem var(--s-gap); padding: 2rem max(var(--s-edge), (100% - var(--w-page)) / 2); color: var(--c-cream-quiet); background: var(--c-deep); font-size: var(--t-small); }
+.foot p { margin: 0; }
+.foot ul { display: flex; flex-wrap: wrap; gap: 0 var(--s-gap); margin: 0; padding: 0; list-style: none; }
+.foot a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--c-cream); }
+.foot a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
+.to-top svg { display: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Not a button: the app's own icon with the words beside it. */
+.soon { display: flex; align-items: center; gap: 0.875rem; margin-top: 0.5rem; font-weight: 600; }
+.soon::before { content: ''; flex: none; width: 3rem; height: 3rem; border-radius: 22.5%; background: var(--icon) center / cover; box-shadow: 0 0.375rem 1rem var(--c-app-shadow); }
+.button { display: inline-flex; align-items: center; min-height: 3rem; padding: 0.5rem 1.5rem; border-radius: 3rem; color: var(--c-deep); background: var(--c-crema); font-weight: 700; text-decoration: none; }
+
+/* First screen: one screen high on every device. The cup and the name in the middle, the words underneath. */
+#start { position: relative; margin-top: -1px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(9rem, 1fr) auto; min-height: calc(100svh - var(--h-top)); color: var(--c-cream); background: linear-gradient(var(--c-roast-top), var(--c-roast) 45%); }
+#start .words { grid-column: 1; grid-row: 2; justify-self: center; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(0.75rem, 2svh, 1.25rem); width: 100%; max-width: calc(var(--w-page) + 2 * var(--s-edge)); padding: 0 var(--s-edge) clamp(1.25rem, 4svh, 3rem); }
+#start h1 { font-size: var(--t-hero); line-height: 1.04; }
+#start .words p { margin: 0; }
+/* One paragraph on larger screens; the phone shows only the last one. */
+#start .words > div p { display: inline; }
+#start .words > div p + p::before { content: ' '; }
+#start .words > div { max-width: 36rem; font-size: var(--t-hero-text); line-height: 1.5; }
+/* „Coming soon“ arrives like a notification from the app. */
+:is(#start, #kostenlos) .words .soon { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0 0.75rem; width: 100%; max-width: 22rem; margin-top: 0.25rem; padding: 0.625rem 1rem; border-radius: 1.375rem; color: var(--c-ink); background: var(--c-banner); box-shadow: 0 0.75rem 2rem var(--c-app-shadow); font-size: var(--t-small); font-weight: 400; line-height: 1.35; text-align: left; animation: banner 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.2) 1.4s backwards; }
+:is(#start, #kostenlos) .words .soon::before { grid-row: 1 / span 2; align-self: center; width: 2.5rem; height: 2.5rem; box-shadow: none; }
+:is(#start, #kostenlos) .words .soon::after { content: attr(data-app); grid-column: 2; grid-row: 1; font-weight: 700; }
+#start .picture { grid-column: 1; grid-row: 1; position: relative; min-height: 9rem; }
+@media (min-width: 761px) and (min-height: 501px) {
+  #start .words { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: max-content; column-gap: clamp(2rem, 5vw, 5rem); align-content: start; align-items: start; }
+  #start h1 { grid-column: 1; grid-row: 1 / span 3; font-size: var(--t-hero-side); }
+  #start .words > div, #start .words > p { grid-column: 2; justify-self: start; }
+  #start .words .soon { margin-top: 0; }
+}
+/* On an upright tablet the headline is the shorter column: „Coming soon“ goes under it. */
+@media (min-width: 761px) and (min-height: 501px) and (orientation: portrait) {
+  #start h1 { grid-row: 1; }
+  #start .words > div { grid-row: 1 / span 2; }
+  #start .words > .soon { grid-column: 1; grid-row: 2; }
+}
+/* On a laptop the words stand low, which leaves the cup and its steam more room. */
+@media (min-width: 761px) and (min-height: 501px) and (orientation: landscape) {
+  #start .words { padding-bottom: 1rem; }
+}
+
+/* The cup under its steam; the beans fall in once and then keep drifting. */
+.brew { position: absolute; inset: 0; overflow: hidden; container-type: size; background: radial-gradient(closest-side, var(--c-glow), transparent); }
+.brew-stage { --stage: min(96cqw, 134cqh, 52rem); position: absolute; top: 50%; left: 50%; width: var(--stage); aspect-ratio: 1296 / 930; translate: -50% -50%; }
+.brew-stage::before { content: ''; position: absolute; top: 94%; left: 28%; width: 46%; height: 8%; background: radial-gradient(closest-side, var(--c-app-shadow), transparent); }
+.brew-cup, .brew-own, #start .brew img { position: absolute; inset: 0; width: 100%; height: 100%; background-size: 100% 100%; }
+#start .brew img { opacity: 0; }
+.brew-name { position: absolute; top: 0; left: 0; width: 100%; height: 67.74%; background-size: 100% 100%; animation: brew-rise 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s backwards; }
+/* The name stands still. Steam leaves the cup in one column and opens into the letters: a loop computed ahead, in the
+   header picture's places, lying behind the name. The name is the owner's own lettering, a picture of its own; the steam ends at its lower edge and nothing
+   rises above it. */
+.wisps { position: absolute; left: 7.72%; top: 29.03%; width: 84.49%; height: 41.94%; background: var(--steam) center / 100% 100% no-repeat; -webkit-mask-image: linear-gradient(transparent 6%, black 23%); mask-image: linear-gradient(transparent 6%, black 23%); animation: brew-rise 2s ease-out 0.6s backwards; }
+@media (prefers-reduced-motion: reduce) { .wisps { background-image: var(--steam-still); } }
+.bean { position: absolute; top: var(--y); left: var(--x); width: calc(min(96cqw, 134cqh, 52rem) / 1296 * var(--w) * 1.1); aspect-ratio: 1; margin: calc(min(96cqw, 134cqh, 52rem) / -18) 0 0 calc(min(96cqw, 134cqh, 52rem) / -18); background: center / contain no-repeat; animation: bean-fall 1.5s cubic-bezier(0.2, 0.75, 0.25, 1) var(--wait) backwards, bean-drift var(--time) ease-in-out calc(var(--wait) * -9) infinite alternate; }
+@keyframes bean-fall { from { opacity: 0; transform: translateY(-70cqh) rotate(-200deg); } to { opacity: 1; transform: none; } }
+@keyframes bean-drift { from { translate: 0 calc(var(--turn) / 1deg * -0.7px); rotate: calc(var(--turn) * -1); } to { translate: 0 calc(var(--turn) / 1deg * 0.7px); rotate: var(--turn); } }
+@keyframes brew-rise { from { opacity: 0; transform: translateY(3%); } to { opacity: 1; transform: none; } }
+/* A phone held sideways is too low for both: words on the left, cup on the right. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #start { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: minmax(0, 1fr); }
+  #start .words { grid-column: 1; grid-row: 1; align-self: center; align-items: flex-start; padding: 0.75rem 0 1.25rem var(--s-edge); text-align: left; }
+  #start .picture { grid-column: 2; }
+}
+
+/* Inside the app */
+#innen { padding: var(--s-section) var(--s-edge) 0; }
+#innen h2 { max-width: var(--w-page); margin: 0 auto; font-size: var(--t-h1); }
+#innen .body { display: none; }
+#innen .body:has(p) { display: block; max-width: var(--w-page); margin: var(--s-gap) auto 0; }
+
+/* The steps: words and iPhone, the drawing above, beside or below them. */
+.text-image { display: grid; grid-template-columns: minmax(0, 1fr) var(--w-phone); column-gap: var(--s-wide); align-items: center; justify-content: center; padding: var(--s-section) max(var(--s-edge), (100% - var(--w-page)) / 2); }
+.text-image.image-left { grid-template-columns: var(--w-phone) minmax(0, 1fr); }
+.text-image .words { grid-row: 2; grid-column: 1; }
+.text-image > .pin { grid-column: 1 / -1; justify-self: stretch; min-width: 0; display: grid; grid-template-columns: inherit; column-gap: inherit; align-items: inherit; justify-content: inherit; justify-items: inherit; }
+.text-image > img, .text-image .tapped { grid-row: 2; grid-column: 2; width: 100%; }
+.text-image.image-left .words { grid-column: 2; }
+.text-image.image-left > img, .text-image.image-left .tapped { grid-column: 1; }
+.text-image .words h2 { margin-bottom: var(--s-gap); }
+.text-image .words p { max-width: 30rem; font-size: var(--t-lead); }
+.phone { clip-path: polygon(19.49% 0.7%, 16.43% 0.8%, 14.08% 1%, 11.73% 1.35%, 10% 1.75%, 7.86% 2.45%, 6.02% 3.3%, 4.59% 4.25%, 3.67% 5.1%, 2.65% 6.55%, 2.14% 8.2%, 2.04% 19.25%, 1.53% 19.3%, 1.43% 19.75%, 1.43% 22.95%, 1.53% 23.4%, 2.04% 23.45%, 2.04% 26.5%, 1.53% 26.55%, 1.43% 27.05%, 1.43% 32.75%, 1.53% 33.2%, 2.04% 33.3%, 2.04% 35.05%, 1.53% 35.15%, 1.43% 35.55%, 1.43% 41.35%, 1.53% 41.8%, 2.04% 41.85%, 2.04% 91%, 2.24% 92.2%, 2.65% 93.4%, 3.78% 94.95%, 5% 96%, 7.14% 97.2%, 9.49% 98.05%, 12.35% 98.7%, 15.1% 99.05%, 19.49% 99.25%, 80.51% 99.3%, 84.29% 99.15%, 87.04% 98.85%, 90% 98.25%, 92.14% 97.55%, 93.98% 96.7%, 95.71% 95.5%, 96.84% 94.3%, 97.65% 92.75%, 97.96% 91.3%, 97.96% 39.6%, 98.57% 39.5%, 98.57% 29%, 97.96% 28.85%, 97.96% 8.75%, 97.65% 7.3%, 97.14% 6.2%, 96.22% 5%, 95.1% 4.05%, 93.98% 3.35%, 91.63% 2.3%, 88.98% 1.55%, 86.73% 1.15%, 83.57% 0.85%, 80.51% 0.75%); }
+.text-image .photo { border-radius: 1rem; }
+
+/* The drawings run edge to edge. */
+.ruler, .pour, .beans, .grind { grid-column: 1 / -1; grid-row: 1; width: 100vw; margin-inline: calc(50% - 50vw); }
+
+/* "Inside the app": the app is tapped on a home screen and opens; only then its headings appear. --open 1 is the
+   opened app, also the still view. */
+#innen { padding: 0; }
+#regal { display: block; padding: 0; }
+.stage { --w-screen: min(var(--w-phone), 36svh); --w-words: min(28rem, 100vw - var(--w-screen) - var(--s-wide) - 2 * var(--s-edge)); display: grid; grid-template-columns: var(--w-words) var(--w-screen); grid-template-areas: 'lead lead' 'words phone'; column-gap: var(--s-wide); row-gap: var(--s-gap); align-content: center; justify-content: center; align-items: center; padding: var(--s-gap) var(--s-edge); }
+.stage .lead { grid-area: lead; text-align: center; font-size: var(--t-h1); opacity: calc(var(--move) * 3 - 2); }
+.stage .words { grid-area: words; opacity: calc(var(--move) * 3 - 2); translate: 0 calc((1 - var(--move)) * 4rem); }
+.stage .launch { grid-area: phone; position: relative; width: 100%; translate: calc((1 - var(--move)) * (var(--w-words) + var(--s-wide)) / -2) 0; }
+.launch img { width: 100%; }
+.home { position: absolute; inset: 2.2% 5% 2.2% 5.1%; overflow: hidden; border-radius: 13.5% / 6.6%; background: var(--c-island); opacity: calc((1 - var(--open)) * 40); pointer-events: none; }
+/* The app's icon sits at 84.5% / 25.5% of the screenshot: it opens from there, is dimmed under the finger as on the
+   phone, and the fingertip (9.8% / 0.6% of the picture) touches its lower half, so that it stays in sight. */
+/* Behind the opening app the home screen comes a little closer, blurs and dims. */
+.home-screen { position: absolute; inset: 0; background: center / 100% 100% no-repeat; transform-origin: 84.5% 25.5%; scale: calc(1 + var(--open) * 0.18); }
+.home-screen::before { content: ''; position: absolute; inset: 0; background: var(--c-island); opacity: calc(var(--open) * 0.5); }
+/* The window: from the icon (15.9% wide, 7.33% high) to the whole screen. Its picture is the app screenshot, placed so that
+   at full size it lies exactly on the real one; the icon on top gives way to it at once. */
+.home-app { position: absolute; overflow: hidden; left: calc((1 - var(--open)) * 76.55%); top: calc((1 - var(--open)) * 21.84%); width: calc(15.9% + var(--open) * 84.1%); height: calc(7.33% + var(--open) * 92.67%); border-radius: calc(24% - var(--open) * 10.5%) / calc(24% - var(--open) * 17.4%); background: var(--c-paper); opacity: calc(var(--open) * 25); box-shadow: 0 0.5rem 2rem var(--c-app-shadow); }
+.home-app-shot { position: absolute; top: 0; left: -5.67%; width: 111.23%; aspect-ratio: 980 / 2000; background: center / cover; translate: 0 -2.2%; }
+.home-app-icon { position: absolute; inset: 0; background: var(--c-paper) center / cover; opacity: calc(1 - var(--open) * 3.5); }
+.home-press { position: absolute; left: 84.5%; top: 25.5%; width: 15.9%; aspect-ratio: 1; translate: -50% -50%; border-radius: 24%; background: var(--c-island); opacity: calc(var(--press) * 0.45); }
+/* The ring that runs out from under the fingertip. */
+.home-screen::after { content: ''; position: absolute; left: 84.5%; top: 26.6%; width: 24%; aspect-ratio: 1; translate: -50% -50%; border: 0.1875rem solid var(--c-cream); border-radius: 50%; scale: calc(0.5 + var(--tap) * 1.3); opacity: calc(var(--press) * (1 - var(--tap))); }
+.home-island { position: absolute; top: 1.5%; left: 35%; width: 30%; height: 4.1%; border-radius: 3rem; background: var(--c-island); }
+/* The launch picture stands 2.2% / 5.1% inside the phone, hence the numbers for left and top. */
+.finger { position: absolute; z-index: 1; left: 81%; top: 28.7%; width: 232%; aspect-ratio: 826 / 1649; background: center / contain no-repeat; transform-origin: 9.8% 0.6%; translate: calc(-9.8% + (1 - var(--reach)) * 3% - var(--press) * 0.35% + var(--away) * 22%) calc(-0.6% + (1 - var(--reach)) * 1.5% - var(--press) * 0.2% + var(--away) * 55%); scale: calc(1 + (1 - var(--reach)) * 0.08 - var(--press) * 0.035); filter: drop-shadow(-0.3rem 0.6rem 0.6rem var(--c-app-shadow)); will-change: translate, scale; opacity: var(--hand); pointer-events: none; }
+
+#rezept { background: var(--c-paper-2); }
+
+/* The grind: the grinder pours onto the grounds, which carry on into the dark section. */
+#mahlgrad { padding-top: 0; color: var(--c-cream); background: var(--c-deep); }
+.grind { --w-mill: clamp(7.5rem, 12vw, 10.5rem); position: relative; height: calc(var(--w-mill) * 3); margin-bottom: var(--s-wide); overflow: clip; background: linear-gradient(var(--c-paper-2) 90%, var(--c-deep) 90%); }
+.grind > span { position: absolute; }
+.grind-mill { z-index: 2; top: 1rem; left: calc(50% - var(--w-mill) / 2); width: var(--w-mill); aspect-ratio: 396 / 646; background-size: 100% 100%; animation: grind-shake 0.24s linear infinite; }
+/* The stream reaches down to whatever is there: the flat ground first, then the growing heap. */
+.grind-fall { z-index: 1; top: calc(var(--w-mill) * 1.63 + 0.9rem); left: calc(50% - var(--w-mill) * 0.17); width: calc(var(--w-mill) * 0.34); height: calc(var(--w-mill) * (1.09 - var(--grow) * 0.84)); background: var(--img) 0 0 / 100% auto repeat-y; clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); opacity: var(--pouring); animation: grind-fall 0.42s linear infinite; }
+.grind-heap { z-index: 1; inset: 0; background: var(--c-espresso); }
+.grind-heap > span { position: absolute; top: 55%; bottom: 0; width: 28%; background: center / cover; -webkit-mask-image: linear-gradient(90deg, transparent, black 36%, black 64%, transparent); mask-image: linear-gradient(90deg, transparent, black 36%, black 64%, transparent); }
+.grind-heap > span:nth-child(1) { left: 0; -webkit-mask-image: linear-gradient(90deg, black 64%, transparent); mask-image: linear-gradient(90deg, black 64%, transparent); }
+.grind-heap > span:nth-child(2) { left: 18%; }
+.grind-heap > span:nth-child(3) { left: 36%; }
+.grind-heap > span:nth-child(4) { left: 54%; }
+.grind-heap > span:nth-child(5) { left: 72%; -webkit-mask-image: linear-gradient(90deg, transparent, black 36%); mask-image: linear-gradient(90deg, transparent, black 36%); }
+.grind-heap::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 68%, var(--c-deep)); }
+@keyframes grind-shake { 0%, 100% { translate: 0 0; } 50% { translate: 0.35px 0; } }
+@keyframes grind-fall { to { background-position: 0 calc(var(--w-mill) * 0.816); } }
+
+#dosis h2 { font-size: var(--t-h1); }
+/* clip, not hidden: what moves with the page must still see the page scroll. */
+.ruler { position: relative; overflow: clip; }
+.ruler svg { display: block; }
+.ruler path { fill: none; stroke-linecap: round; }
+.ruler .fine { stroke: var(--c-rule); stroke-width: 3; }
+.ruler .bold { stroke: var(--c-link); stroke-width: 5; }
+.pointer { position: absolute; top: 0; bottom: 0; left: 13.25rem; left: calc(round(38%, 1rem) + 0.25rem); width: 0.5rem; border-radius: 0.5rem; background: var(--c-ink); }
+/* A curved scale passes behind the phone, which stands in the middle under the words. */
+#dosis { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+#dosis .words { grid-column: 1; grid-row: 1; justify-self: center; max-width: 30rem; margin-bottom: var(--s-wide); }
+#dosis .words p { margin-inline: auto; }
+#dosis > img { position: relative; z-index: 1; grid-column: 1; grid-row: 2; align-self: start; width: min(100%, var(--w-phone)); margin-top: 0; animation: none; }
+.scale { --g: 185; grid-column: 1; grid-row: 2; align-self: start; width: 100vw; margin-top: 8rem; overflow: clip; pointer-events: none; mask-image: linear-gradient(90deg, transparent, var(--c-espresso) 14%, var(--c-espresso) 86%, transparent); }
+.scale svg { display: block; width: max(100%, 60rem); height: auto; margin-left: 50%; translate: -50% 0; }
+.scale-turn { rotate: calc(var(--g) * -0.53deg); }
+/* The app's dose ruler: a dark band with light marks, fading out at both ends. */
+.scale circle, .scale path { fill: none; stroke-linecap: round; }
+.scale .band { stroke: var(--c-espresso); stroke-width: 230; }
+.scale path { stroke: var(--c-cream); }
+.scale .fine { stroke-width: 3; opacity: 0.45; }
+.scale .mid { stroke-width: 4; opacity: 0.65; }
+.scale .bold { stroke-width: 6; }
+.scale text { fill: var(--c-cream); font-size: var(--t-dial); font-weight: 600; font-variant-numeric: tabular-nums; text-anchor: middle; }
+@keyframes weigh { from { --g: 120; } to { --g: 185; } }
+
+#zeit { grid-template-columns: clamp(9rem, 22vw, 20rem) 1fr var(--w-phone) minmax(0, 34rem) 1fr; column-gap: clamp(1rem, 2.5vw, 3rem); padding-left: 0; padding-right: var(--s-edge); color: var(--c-on-accent); background: var(--c-accent); }
+#zeit .dial { grid-column: 1; grid-row: 1; width: 100%; height: auto; }
+#zeit > img { grid-column: 3; grid-row: 1; }
+#zeit .words { grid-column: 4; grid-row: 1; width: 100%; max-width: 34rem; container-type: inline-size; }
+#zeit h2 { font-size: var(--t-zeit); }
+.dial { overflow: hidden; filter: drop-shadow(0.5rem 1.25rem 1.5rem var(--c-app-shadow)); }
+.dial { --sec: 25; }
+@keyframes stopwatch { from { --sec: 0; } to { --sec: 25; } }
+.dial .swept { fill: none; stroke: var(--c-accent); stroke-width: 288; stroke-dasharray: var(--sec) 60; opacity: 0.17; }
+.dial .fine { stroke: var(--c-espresso); stroke-width: 3; stroke-linecap: round; }
+.dial .bold { stroke: var(--c-espresso); stroke-width: 6; stroke-linecap: round; }
+.dial text { fill: var(--c-espresso); font-family: var(--f-display); font-size: var(--t-dial); font-weight: 800; font-stretch: 122%; text-anchor: middle; dominant-baseline: central; }
+.dial .hand { transform: rotate(calc(var(--sec) * 6deg)); filter: drop-shadow(0.125rem 0.375rem 0.25rem var(--c-app-shadow)); }
+.dial .hand path { stroke: var(--c-accent); stroke-width: 9; stroke-linecap: round; }
+.dial .hub { fill: var(--c-accent); }
+.dial .pin { fill: var(--c-cream); }
+
+/* "How much espresso" has the colour of an espresso. The wave hangs from the stopwatch section in its colour (upside
+   down); at the bottom the light rating section rises as an arch, and the five beans sit on its edge. */
+#menge { color: var(--c-cream); background: var(--c-espresso); padding-top: 0; padding-bottom: 0; }
+.pour { height: clamp(8rem, 15vw, 13rem); margin: -1px calc(50% - 50vw) var(--s-wide); overflow: clip; transform: scaleY(-1); }
+.pour svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pour .crema { fill: var(--c-crema-deep); }
+.pour .coffee { fill: var(--c-accent); }
+.pour path { transform-origin: 720px 0; transform: scaleX(1.12); animation: sway 5s ease-in-out infinite alternate; }
+.pour .coffee { animation-duration: 7s; animation-direction: alternate-reverse; }
+@keyframes sway { from { transform: translateX(-60px) scaleX(1.12); } to { transform: translateX(60px) scaleX(1.12); } }
+
+#geschmack { padding-top: var(--s-wide); padding-bottom: calc(var(--s-lift) + var(--s-wide)); overflow: clip; background: var(--c-paper-2); }
+/* The hand on „Done“ (at 50% / 91% of the screenshot), the button under the finger and the ring from the fingertip. */
+.tapped { position: relative; }
+.tapped img { display: block; width: 100%; }
+.tap-press, .tap-ring, .tap-hand { position: absolute; opacity: 0; pointer-events: none; }
+.tap-press { left: 9.2%; right: 9.3%; top: 88.2%; height: 5.4%; border-radius: 3rem; background: var(--c-island); }
+.tap-ring { left: 50%; top: 91%; width: 30%; aspect-ratio: 1; translate: -50% -50%; border: 0.1875rem solid var(--c-cream); border-radius: 50%; }
+.tap-hand { z-index: 1; left: 50%; top: 91%; width: 215%; aspect-ratio: 826 / 1649; translate: -9.8% -0.6%; transform-origin: 9.8% 0.6%; background: center / contain no-repeat; filter: drop-shadow(-0.25rem 0.5rem 0.5rem var(--c-app-shadow)); will-change: transform, opacity; }
+/* Each bean has its place on the arch: --x from the middle, --y down from the top, following the curve. */
+.beans { position: relative; grid-row: 3; height: var(--arch-h); overflow: clip; margin-top: var(--s-wide); margin-bottom: -1px; background: linear-gradient(var(--c-espresso) 0.5rem, var(--c-paper-2) 0.5rem); clip-path: inset(3px 0 0); --arch-h: clamp(9rem, 17vw, 14rem); }
+/* The dark section's edge lies over the beans. */
+.beans::before { content: ''; position: absolute; z-index: 1; inset: 0; background: var(--c-espresso); clip-path: ellipse(75% 50% at 50% 0); }
+.beans span { --size: clamp(1.75rem, var(--w) * 1vw, 6rem); position: absolute; top: min(var(--arch-h) * 0.5 * var(--edge) + var(--size) * (var(--below) + 0.3), var(--arch-h) - var(--size) * 0.95); left: var(--x); width: var(--size); aspect-ratio: 3 / 4; background: center / contain no-repeat; translate: -50% -50%; rotate: var(--turn); filter: drop-shadow(0 0.2rem 0.2rem var(--c-app-shadow)); }
+
+/* More than one grinder */
+/* What comes after the rating slides up over it like a sheet in the app, grabber and all. */
+#mehr { position: relative; z-index: 2; margin-top: calc(var(--s-lift) * -1); border-radius: 2.5rem 2.5rem 0 0; background: var(--c-paper); box-shadow: 0 -0.75rem 2rem -0.5rem var(--c-sheet-shadow); }
+#mehr::before { content: ''; position: absolute; top: 0.875rem; left: 50%; width: 3rem; height: 0.3125rem; border-radius: 1rem; background: var(--c-rule); translate: -50% 0; }
+#mehr { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--s-wide); align-items: start; padding: var(--s-wide) max(var(--s-edge), (100% - var(--w-page)) / 2) var(--s-section); }
+#mehr h2 { grid-column: 1; grid-row: 1 / span 4; align-self: start; font-size: var(--t-call); }
+/* The shelf of grinders, standing under the headline. */
+.kit { grid-column: 1; grid-row: 1 / span 4; align-self: end; width: 100%; max-width: 34rem; aspect-ratio: 1076 / 629; margin-top: var(--s-wide); background: center / contain no-repeat; filter: drop-shadow(0 0.875rem 0.625rem var(--c-app-shadow)); }
+#mehr article { grid-column: 2; padding: 2rem 0; border-top: 2px solid var(--c-rule); }
+#mehr article:first-of-type { padding-top: 0; border-top: 0; }
+#mehr h3 { margin-bottom: 0.5rem; }
+
+/* The end: the cup from the top of the page, and steam again. */
+#kostenlos { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: var(--s-wide); align-items: center; padding: var(--s-section) max(var(--s-edge), (100% - var(--w-page)) / 2); color: var(--c-cream); background: var(--c-deep); }
+#kostenlos .words { display: contents; }
+#kostenlos h2 { grid-column: 1 / -1; margin-bottom: var(--s-gap); font-size: var(--t-end); }
+#kostenlos .words > div { grid-column: 1; grid-row: 2; align-self: end; margin-bottom: var(--s-gap); }
+#kostenlos .words > p { grid-column: 1; grid-row: 3; align-self: start; justify-self: start; }
+#kostenlos .words p:not(.soon) { max-width: 30rem; font-size: var(--t-lead); }
+#kostenlos .picture { grid-column: 2; grid-row: 2 / span 2; position: relative; padding-top: 9rem; }
+#kostenlos img { width: 100%; mix-blend-mode: lighten; }
+/* The last screen: this part and the footer fill it, whatever the device; the cup is sized so that all of it fits. */
+#kostenlos { --w-cup: clamp(10rem, calc((100svh - 22rem) * 0.8), 32rem); box-sizing: border-box; min-height: calc(100svh - var(--h-foot)); min-height: calc(100dvh - var(--h-foot)); align-content: center; padding-block: var(--s-gap); }
+#kostenlos .picture { justify-self: center; width: min(100%, var(--w-cup)); padding-top: calc(var(--w-cup) * 0.41); }
+#kostenlos .steam { top: calc(var(--w-cup) * 0.41); }
+.steam { position: absolute; z-index: 1; top: 9rem; left: 20.5%; width: 62%; aspect-ratio: 1; margin-top: 24%; translate: 0 -100%; background: var(--steam) center / 100% 100% no-repeat; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .steam { background-image: var(--steam-still); } }
+
+/* Help, Privacy, Legal */
+.hero.plain { padding-top: var(--s-wide); }
+.hero.plain .words { padding: 0 max(var(--s-edge), (100% - var(--w-page)) / 2); }
+.hero.plain h1 { font-size: var(--t-legal); }
+.hero.plain .ruler { margin-top: var(--s-gap); margin-bottom: var(--s-wide); }
+.text:not(#innen), #fragen article { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: var(--s-wide); align-items: start; padding: 2rem max(var(--s-edge), (100% - var(--w-page)) / 2); }
+.text:not(#innen) h2, #fragen h2 { font-size: var(--t-h3); line-height: 1.2; }
+.text:not(#innen) .body { grid-column: 2; max-width: 40rem; }
+#fragen article p { grid-column: 2; max-width: 40rem; }
+.text:not(#innen):last-child { padding-bottom: var(--s-section); }
+#schreiben { margin-top: var(--s-wide); color: var(--c-cream); background: var(--c-espresso); }
+#schreiben.text { grid-template-columns: minmax(0, 1fr); padding-top: var(--s-wide); }
+#schreiben.text h2 { margin-bottom: var(--s-gap); font-size: var(--t-call); line-height: 1.1; text-wrap: wrap; max-width: 14ch; }
+#schreiben.text .body { grid-column: 1; }
+#schreiben a { color: var(--c-crema); font-size: var(--t-lead); font-weight: 700; }
+
+/* Impressum, Datenschutz, 404 */
+.legal .prose { max-width: calc(44rem + 2 * var(--s-edge)); margin: 0 auto; padding: var(--s-wide) var(--s-edge) var(--s-section); }
+.legal h1 { font-size: var(--t-legal); font-stretch: 100%; margin-bottom: var(--s-gap); } /* legal and error page headings in one piece, also on the phone */
+.legal h2 { margin: 2.5rem 0 0.75rem; font-size: var(--t-h3); line-height: 1.2; }
+
+/* Blocks not used yet */
+.image, .gallery, .contact { margin: 0; padding: var(--s-section) var(--s-edge); }
+.gallery ul { display: flex; flex-wrap: wrap; gap: var(--s-gap); margin: 0; padding: 0; list-style: none; }
+.gallery li { flex: 1 1 16rem; }
+
+/* While scrolling: each part opens out to full width, its words and iPhone rise into place, the cup sinks away. */
+@property --in { syntax: '<number>'; inherits: false; initial-value: 1; }
+/* Scroll animations start late, when their part is well inside the screen: "cover 24svh" means its top edge stands 24% of the screen above the bottom edge. */
+@supports (animation-timeline: view()) {
+  .ruler .ticks { animation: scale linear both; animation-timeline: view(); }
+  /* Scale and stopwatch move while they themselves are in front of you, not while their section arrives. */
+  .scale { animation: weigh linear both; animation-timeline: view(); animation-range: cover 28svh cover 90svh; }
+  /* The stopwatch counts to 25 seconds as you scroll, and back again on the way up. */
+  .dial { animation: stopwatch linear both; animation-timeline: view(); animation-range: entry 75% exit 30%; }
+  .pour svg { animation: pour-down linear both; animation-timeline: view(); animation-range: cover 24svh cover 64svh; }
+  /* Nothing pours until the grinder is well in view; then the heap grows for as long as you scroll on. */
+  .grind { animation: grow linear both; animation-timeline: view(); animation-range: cover 48svh cover 108svh; }
+  #rezept, #dosis, #zeit, #kostenlos { clip-path: inset(0 calc((1 - var(--in)) * 6%) 0 round calc((1 - var(--in)) * 4rem) calc((1 - var(--in)) * 4rem) 0 0); animation: open linear both; animation-timeline: view(); animation-range: cover 20svh cover 75svh; }
+  .tapped { view-timeline-name: --tapped; }
+  .tap-hand, .tap-ring, .tap-press { animation: tap-hand linear both; animation-timeline: --tapped; animation-range: entry 85% contain 100%; }
+  .tap-ring { animation-name: tap-ring; }
+  .tap-press { animation-name: tap-press; }
+  #kostenlos .soon { animation-timeline: view(); animation-range: entry 0% entry 100%; animation-delay: 0s; }
+  #mehr { animation: sheet linear both; animation-timeline: view(); animation-range: cover 4svh cover 46svh; }
+  .text-image .words, #mehr article { animation: rise linear both; animation-timeline: view(); animation-range: cover 22svh cover 46svh; }
+  .text-image > img, .text-image .tapped { animation: rise-far linear both; animation-timeline: view(); animation-range: cover 24svh cover 56svh; }
+  /* Bean by bean they drop onto the edge while scrolling; scrolling back lifts them again. */
+  .beans span { animation: bean linear both; animation-timeline: view(); animation-range: cover calc(20svh + var(--i) * 0.9svh) cover calc(36svh + var(--i) * 0.9svh); }
+  .brew { animation: leave linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+}
+@property --open { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --move { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --away { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --press { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --reach { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --hand { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --tap { syntax: '<number>'; inherits: true; initial-value: 0; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The finger comes down while the phone arrives (the first half), so it is on the app when the screen holds; then it
+       lets go and the app opens. */
+    #regal { height: 240svh; view-timeline-name: --launch; }
+    .stage { position: sticky; top: 0; height: 100svh; overflow: clip; animation: launch linear both; animation-timeline: --launch; animation-range: entry 0% contain 100%; }
+    /* From the tap on, the phone comes slowly closer, and once the app is open the words drift: every scroll moves something. */
+    .stage .launch { animation: drift-near linear both; animation-timeline: --launch; animation-range: entry 0% contain 100%; }
+    .stage .lead, #regal .stage .words { animation: drift-up linear both; animation-timeline: --launch; animation-range: entry 0% contain 100%; }
+    #regal .stage .words { animation-name: drift-down; }
+  }
+}
+@keyframes sheet { from { translate: 0 var(--s-lift); } to { translate: 0 0; } }
+@keyframes tap-hand { 0% { opacity: 0; transform: translate(30%, 30%); } 18% { opacity: 1; } 52% { transform: translate(0, 0) scale(1.04); } 62% { transform: translate(0, 0) scale(0.97); } 74% { opacity: 1; transform: translate(0, 0) scale(1.02); } 100% { opacity: 0; transform: translate(24%, 34%); } }
+@keyframes tap-ring { 0%, 60% { opacity: 0; transform: scale(0.3); } 63% { opacity: 1; transform: scale(0.45); } 90%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes tap-press { 0%, 56% { opacity: 0; } 62%, 76% { opacity: 0.4; } 86%, 100% { opacity: 0; } }
+/* The rating holds: the iPhone stays where it is, the hand taps „Done“, and the next part slides up over it like a sheet
+   in the app while the rating steps back. Not on a phone held sideways, where it does not fit on the screen. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
+    .scene { --stay: 140svh; --w-phone: min(19rem, 38svh); height: calc(100svh + var(--stay)); view-timeline-name: --scene; }
+    .text-image.scene { display: block; }
+    #geschmack.scene { padding-block: 0; }
+    .scene > .pin { position: sticky; top: 0; height: 100svh; align-content: center; overflow-y: clip; animation: step-back linear both; animation-timeline: --scene; animation-range: contain 30% contain 100%; }
+    .scene .tap-hand, .scene .tap-ring, .scene .tap-press { animation-timeline: --scene; animation-range: entry 80% contain 30%; }
+    #geschmack.scene + #mehr { margin-top: -100svh; min-height: 100svh; align-content: center; animation: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 500px) and (max-width: 760px) {
+    .scene { --w-phone: min(17rem, 30svh); }
+    .scene .words { margin-top: 0; }
+    .text-image.scene .tapped { margin-top: var(--s-gap); }
+  }
+}
+@keyframes banner { from { opacity: 0; transform: translateY(1.5rem) scale(0.92); } }
+@keyframes step-back { to { transform: scale(0.92); opacity: 0.5; } }
+@keyframes launch {
+  0%, 24% { --open: 0; --press: 0; --reach: 0; --hand: 0; --tap: 0; --away: 0; --move: 0; }
+  31.5% { --hand: 1; }
+  36.5% { --open: 0; --press: 0; --reach: 1; --tap: 0; }
+  42% { --press: 1; }
+  50% { --press: 1; --tap: 1; --reach: 1; }
+  /* The finger lifts and the app comes out of its icon, fast at first and settling softly, while the hand leaves. */
+  52.5% { --open: 0; --press: 0; --reach: 0.2; --away: 0; animation-timing-function: cubic-bezier(0.3, 0.55, 0.25, 1); }
+  63% { --hand: 1; --away: 1; }
+  64% { --hand: 0; }
+  65.5% { --open: 1; --move: 0; }
+  72%, 100% { --open: 1; --press: 0; --reach: 0.2; --hand: 0; --tap: 1; --away: 1; --move: 1; }
+}
+@keyframes drift-near { 0%, 40% { transform: none; } 100% { transform: scale(1.045); } }
+@keyframes drift-up { 0%, 65% { transform: none; } 100% { transform: translateY(-1.2svh); } }
+@keyframes drift-down { 0%, 65% { transform: none; } 100% { transform: translateY(1.2svh); } }
+@keyframes scale { from { transform: translateX(0); } to { transform: translateX(-320px); } }
+@keyframes grow { from { --grow: 0; --pouring: 0; } 10% { --pouring: 1; } to { --grow: 1; --pouring: 1; } }
+@keyframes pour-down { from { transform: translateY(25%); } to { transform: translateY(0); } }
+@keyframes open { from { --in: 0; } to { --in: 1; } }
+@keyframes rise { from { opacity: 0; translate: 0 3rem; } to { opacity: 1; translate: 0 0; } }
+@keyframes rise-far { from { opacity: 0; translate: 0 8rem; scale: 0.92; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes bean { from { translate: -50% calc(-50% - 7rem); rotate: calc(var(--turn) - 150deg); } to { translate: -50% -50%; rotate: var(--turn); } }
+@keyframes leave { from { opacity: 1; translate: 0 0; scale: 1; } to { opacity: 0.25; translate: 0 22%; scale: 0.92; } }
+
+@media (max-width: 900px) {
+  #kostenlos, .text:not(#innen), #fragen article { grid-template-columns: minmax(0, 1fr); }
+  .text:not(#innen) .body, #fragen article p { grid-column: 1; }
+  .text:not(#innen) h2, #fragen h2 { margin-bottom: 0.75rem; }
+  #mehr { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); column-gap: var(--s-gap); }
+  #mehr h2 { grid-column: 1 / -1; grid-row: auto; margin-bottom: var(--s-gap); text-align: center; }
+  .kit { --w-kit: min(34rem, 100vw - 2 * var(--s-edge)); grid-column: 1 / -1; grid-row: auto; justify-self: center; width: var(--w-kit); margin: 0 0 var(--s-wide); }
+  #mehr article { grid-column: auto; padding: 1.5rem 0; }
+  #mehr article:first-of-type { padding-top: 1.5rem; border-top: 2px solid var(--c-rule); }
+  #kostenlos .words > div, #kostenlos .words > p, #kostenlos .picture { grid-column: 1; grid-row: auto; }
+  #kostenlos h2 { margin-bottom: var(--s-gap); }
+  #kostenlos { --w-cup: clamp(8rem, calc((100svh - 36rem) * 0.8), 28rem); }
+  #kostenlos .picture { width: min(100%, var(--w-cup)); margin: var(--s-gap) auto 0; }
+}
+
+@media (max-width: 1100px) {
+  /* The stopwatch comes in from the edge right beside the app's own stopwatch, the words underneath both. */
+  #zeit { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: clamp(0.75rem, 3vw, 2.5rem); padding-left: 0; }
+  #zeit .dial { grid-column: 1; grid-row: 1; width: min(100%, 19rem); justify-self: start; }
+  #zeit > img { grid-column: 2; grid-row: 1; width: min(100%, var(--w-phone)); justify-self: center; margin-top: 0; }
+  #zeit .words { grid-column: 1 / -1; grid-row: 2; justify-self: start; margin-top: var(--s-wide); padding-left: var(--s-edge); }
+}
+
+@media (max-width: 760px) {
+  .text-image, .text-image.image-left { grid-template-columns: minmax(0, 1fr); }
+  .text-image .words, .text-image.image-left .words { grid-column: 1; grid-row: 2; justify-self: start; }
+  .stage { --w-screen: min(var(--w-phone), 30svh); grid-template-columns: minmax(0, 1fr); grid-template-areas: 'lead' 'phone' 'words'; row-gap: 0.75rem; justify-items: center; }
+  .stage .lead { font-size: var(--t-h2); }
+  #regal .stage .words { grid-area: words; justify-self: stretch; }
+  .stage .launch { width: var(--w-screen); translate: 0 calc((1 - var(--move)) * 3rem); }
+  .text-image > img, .text-image.image-left > img, .text-image .tapped { grid-column: 1; grid-row: 3; width: min(100%, var(--w-phone)); justify-self: center; margin-top: var(--s-wide); }
+  .beans { grid-row: 4; }
+}
+
+@media (max-width: 640px) {
+  #dosis > img { margin-top: 10rem; }
+  .scale { margin-top: 0; }
+  :root { --s-edge: 1.25rem; --s-gap: 1.125rem; --t-h1: clamp(2.5rem, 11.5vw, 3.75rem); --t-h2: clamp(2rem, 9vw, 2.75rem); --t-lead: 1.1875rem; --t-h3: 1.3125rem; --w-phone: 17rem; }
+  :root { --h-foot: 9.125rem; --h-top: 3.75rem; --t-brand: min(1.1875rem, 4.8vw); --t-menu: min(1rem, 4.2vw); }
+  .top { flex-wrap: nowrap; justify-content: space-between; gap: 0.5rem; padding-block: 0.5rem; }
+  /* Foot on phones: the links and an arrow to the top in one line, the copyright under a fine rule. */
+  .foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem var(--s-gap); padding: 1.5rem var(--s-edge); }
+  .foot nav { grid-column: 1; grid-row: 1; }
+  .foot nav a { text-decoration: none; font-weight: 600; }
+  .to-top { grid-column: 2; grid-row: 1; }
+  .to-top a { justify-content: center; width: 2.75rem; border: 1.5px solid var(--c-foot-rule); border-radius: 50%; }
+  .to-top svg { display: block; }
+  .to-top span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .foot .copy { grid-column: 1 / -1; grid-row: 2; padding-top: 1rem; border-top: 1px solid var(--c-foot-rule); }
+  /* The first screen: centred, and only the last paragraph. */
+  #start .words { align-items: center; text-align: center; }
+  #start h1 { max-width: 12ch; text-wrap: balance; }
+  #start .words > div { max-width: 19rem; text-wrap: balance; }
+  #start .words > div p { display: block; }
+  #start .words > div p + p::before { content: none; }
+  #start .words > div p:not(:last-child) { display: none; }
+  #start .words .soon { margin-top: 0.5rem; padding-block: 0.75rem; }
+  /* The last screen fits one view: the name, the text, the cup, then „Coming soon“. */
+  #kostenlos { --w-cup: clamp(6rem, calc((100svh - 28rem) * 0.8), 18rem); padding-block: 1rem; }
+  #kostenlos .picture { margin-top: 0; }
+  #kostenlos .words > p { order: 1; justify-self: center; margin-top: var(--s-gap); }
+  .brand img { height: 2rem; }
+  .brand span { font-size: var(--t-brand); }
+  .top nav { font-size: var(--t-menu); }
+  .top ul { gap: min(1.125rem, 3.4vw); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #kostenlos { --w-cup: 9rem; grid-template-columns: minmax(0, 1fr) var(--w-cup); }
+  #kostenlos h2 { font-size: var(--t-h2); }
+  #kostenlos .words > div { grid-column: 1; grid-row: 2; }
+  #kostenlos .words > p { grid-column: 1; grid-row: 3; }
+  #kostenlos .picture { grid-column: 2; grid-row: 2 / span 2; margin: 0; }
+}
+/* On phones and tablets the opening parts stay clear of their text: at most half of the edge is cut. */
+@supports (animation-timeline: view()) {
+  @media (max-width: 900px) {
+    #rezept, #dosis, #zeit, #kostenlos { clip-path: inset(0 calc((1 - var(--in)) * var(--s-edge) * 0.5) 0 round calc((1 - var(--in)) * 2.5rem) calc((1 - var(--in)) * 2.5rem) 0 0); }
+  }
+}
+/* Upright screens size the headline by their width too; a phone held sideways has little height. */
+@media (orientation: portrait) { :root { --t-hero: min(10.5vw, 5.6svh, 3.5rem); --t-hero-text: clamp(0.875rem, 2.2svh, 1.3125rem); } }
+@media (orientation: landscape) and (max-height: 500px) { :root { --t-hero: 1.75rem; --t-hero-text: 0.8125rem; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }

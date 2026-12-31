@@ -1,0 +1,521 @@
+{
+  "domain": "roastfolio.coffee",
+  "settings": {
+    "name": "Roastfolio",
+    "accent": "#6e3212",
+    "contact_from": "",
+    "impressum": {
+      "name": "Linus and Jens Kleesiek",
+      "legal_form": "einzel",
+      "street": "",
+      "zip": "",
+      "city": "",
+      "email": "barista at roastfolio dot coffee",
+      "phone": "",
+      "second_contact": "",
+      "register_court": "",
+      "register_number": "",
+      "managing_director": "",
+      "vat_id": ""
+    },
+    "privacy": {
+      "hosting_note": ""
+    },
+    "hours": {
+      "mo": "",
+      "di": "",
+      "mi": "",
+      "do": "",
+      "fr": "",
+      "sa": "",
+      "so": ""
+    },
+    "notice": ""
+  },
+  "pages": [
+    {
+      "slug": "",
+      "title": "Roastfolio: Coffee Log",
+      "description": "Roastfolio is a free iPhone app that remembers the grind size and dose that worked for each coffee, machine and grinder.",
+      "blocks": [
+        {
+          "id": "start",
+          "type": "hero",
+          "data": {
+            "title": "Remember every grind and dose.",
+            "text": "New bag of coffee, and you are back to guessing the grind. Or you had this one last spring and loved it, but was it 2.4 or 3.1?\n\nWrite it down in Roastfolio. Next time you buy that coffee, you just look it up.",
+            "accent": "Coming soon to the App Store",
+            "image": {
+              "asset": "dd50f046-bdac-4e98-8019-a75767532f81",
+              "alt": "Steam rising from an espresso cup forms the word Roastfolio",
+              "focus": {
+                "x": 50,
+                "y": 100
+              }
+            }
+          }
+        },
+        {
+          "id": "innen",
+          "type": "text",
+          "data": {
+            "title": "Inside the app",
+            "body": ""
+          }
+        },
+        {
+          "id": "regal",
+          "type": "text_image",
+          "data": {
+            "title": "All your coffees",
+            "body": "Every bag you bought, with its photo, on one shelf.",
+            "image": {
+              "asset": "52072faf-710f-4eb1-8650-2e52f5cd3b98",
+              "alt": "Roastfolio on iPhone: a shelf of coffee bags, each with its photo and grind setting",
+              "focus": {
+                "x": 50,
+                "y": 50
+              }
+            },
+            "image_side": "right"
+          }
+        },
+        {
+          "id": "rezept",
+          "type": "text_image",
+          "data": {
+            "title": "The settings that worked",
+            "body": "Grind, dose, time and taste, for each machine and grinder.",
+            "image": {
+              "asset": "e46f5be6-18c9-4212-866d-b005e0ed3729",
+              "alt": "Roastfolio on iPhone: one coffee with grind 2.4, dose 18 g, 25 seconds and brewing factor 2.5",
+              "focus": {
+                "x": 50,
+                "y": 50
+              }
+            },
+            "image_side": "left"
+          }
+        },
+        {
+          "id": "mahlgrad",
+          "type": "text_image",
+          "data": {
+            "title": "What grinder settings did you use?",
+            "body": "Slide the loupe over the grounds, on your grinder’s own scale.",
+            "image": {
+              "asset": "a3f935b1-c379-41db-9bee-2dde50e703e8",
+              "alt": "Roastfolio on iPhone: a loupe over coffee grounds sets the grind to 2.4",
+              "focus": {
+                "x": 50,
+                "y": 50
+              }
+            },
+            "image_side": "right"
+          }
+        },
+        {
+          "id": "dosis",
+          "type": "text_image",
+          "data": {
+            "title": "18 grams. Or 18.5?",
+            "body": "Pull the coffee up in the portafilter, to a tenth of a gram if you like.",
+            "image": {
+              "asset": "12d66b65-bd08-4b36-b45c-12cc26bdb7e6",
+              "alt": "Roastfolio on iPhone: a portafilter filled with 18 grams of coffee",
+              "focus": {
+                "x": 50,
+                "y": 50
+              }
+            },
+            "image_side": "left"
+          }
+        },
+        {
+          "id": "zeit",
+          "type": "text_image",
+          "data": {
+            "title": "Extraction time measured",
+            "body": "Turn the hand of the stopwatch to note how long the shot ran.",
+            "image": {
+              "asset": "44abb1d2-5071-4426-a5a6-388119de298e",
+              "alt": "Roastfolio on iPhone: a stopwatch set to 25 seconds",
+              "focus": {
+                "x": 50,
+                "y": 50
+              }
+            },
+            "image_side": "right"
+          }
+        },
+        {
+          "id": "menge",
+          "type": "text_image",
+          "data": {
+            "title": "And how much espresso?",
+            "body": "Note what ended up in the glass. The brewing factor follows from it.",
+            "image": {
+              "asset": "72285327-ea35-49ce-ac73-62f94bc28c80",
+              "alt": "Roastfolio on iPhone: a glass filled with 45 grams of espresso",
+              "focus": {
+                "x": 50,
+                "y": 50
+              }
+            },
+            "image_side": "left"
+          }
+        },
+        {
+          "id": "geschmack",
+          "type": "text_image",
+          "data": {
+            "title": "So, was it any good?",
+            "body": "Rate it and note how it tasted, so the next bag starts where this one ended.",
+            "image": {
+              "asset": "81fc9125-61bb-427d-87d8-93a090ba4aac",
+              "alt": "Roastfolio on iPhone: a rating of five beans and a field for tasting notes",
+              "focus": {
+                "x": 50,
+                "y": 50
+              }
+            },
+            "image_side": "right"
+          }
+        },
+        {
+          "id": "mehr",
+          "type": "posts",
+          "data": {
+            "title": "Made for more than one grinder",
+            "entries": [
+              {
+                "title": "Made for espresso",
+                "text": "Grind, dose, time and how much espresso you got. For filter or French press, just note the grind and the dose."
+              },
+              {
+                "title": "Machines and grinders",
+                "text": "Add as many as you have. Every grinder has its own scale, and the same coffee can have different settings on each."
+              },
+              {
+                "title": "Private by design",
+                "text": "No account, no ads, no tracking. Your coffees stay on your iPhone unless you turn on iCloud Sync."
+              },
+              {
+                "title": "Backup and share",
+                "text": "Export a backup whenever you like, or send a friend a picture of a coffee with its settings."
+              }
+            ]
+          }
+        },
+        {
+          "id": "kostenlos",
+          "type": "hero",
+          "data": {
+            "title": "Roastfolio",
+            "text": "No purchases, no subscription, no ads. In grams or ounces, in English and German, for iPhone with iOS 26 or later.",
+            "accent": "Coming soon to the App Store",
+            "image": {
+              "asset": "3b3596cb-bf6c-45e7-9165-caed9bf0fe75",
+              "alt": "A cup of espresso with crema on its saucer",
+              "focus": {
+                "x": 50,
+                "y": 50
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "slug": "help",
+      "title": "Help",
+      "description": "Help and contact: Roastfolio",
+      "blocks": [
+        {
+          "id": "hilfe",
+          "type": "hero",
+          "data": {
+            "title": "Help and contact"
+          }
+        },
+        {
+          "id": "fragen",
+          "type": "posts",
+          "data": {
+            "title": "",
+            "entries": [
+              {
+                "title": "Move to a new iPhone",
+                "text": "Turn on iCloud Sync in Settings on both iPhones, then close and reopen the app. Or export a backup and import it on the new iPhone."
+              },
+              {
+                "title": "Back up your coffees",
+                "text": "Open Settings, then Manage data, then Export backup. The file is a JSON file that you save where you like. To restore it, choose Import backup in the same place."
+              },
+              {
+                "title": "My coffees do not sync",
+                "text": "Check that both iPhones use the same iCloud account and that iCloud has free space. A change to the switch counts from the next start of the app."
+              },
+              {
+                "title": "My grinder has another scale",
+                "text": "Open Settings, then Equipment, and choose your grinder. Under Scale, set the smallest value, the largest value and the step."
+              },
+              {
+                "title": "I don’t note time or amount",
+                "text": "Open Settings, then Dose and brewing, and turn off Extraction time or Brewing factor. You can also set your usual dose, time and factor there."
+              }
+            ]
+          }
+        },
+        {
+          "id": "schreiben",
+          "type": "text",
+          "data": {
+            "title": "Need more help? Write us",
+            "body": "support at roastfolio dot coffee\n\nPlease say which iPhone and which version you use. You find the version in the app under Settings."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "privacy",
+      "title": "Privacy",
+      "description": "Privacy policy: Roastfolio",
+      "blocks": [
+        {
+          "id": "datenschutz",
+          "type": "hero",
+          "data": {
+            "title": "Privacy policy"
+          }
+        },
+        {
+          "id": "kurz",
+          "type": "text",
+          "data": {
+            "title": "In short",
+            "body": "Roastfolio has no account, no ads and no tracking. We never get your coffees or photos."
+          }
+        },
+        {
+          "id": "speichert",
+          "type": "text",
+          "data": {
+            "title": "What the app stores",
+            "body": "The coffees, photos, ratings, brewing values, machines and grinders you enter, and your settings. They are stored on your iPhone, which also includes them in your own iPhone backups if you make them."
+          }
+        },
+        {
+          "id": "icloud",
+          "type": "text",
+          "data": {
+            "title": "iCloud Sync",
+            "body": "Sync is off until you turn it on. Then all of it except your settings is also stored in your private iCloud, which is run by Apple. We cannot see it. Apple’s privacy policy (www.apple.com/legal/privacy) applies there. If you switch it off, the data already in iCloud stays there."
+          }
+        },
+        {
+          "id": "kamera",
+          "type": "text",
+          "data": {
+            "title": "Camera and photos",
+            "body": "The camera is used only when you take a photo in the app, for example of a bag or a grinder. The app sees only the pictures you choose. It asks before saving a shared picture to your photos."
+          }
+        },
+        {
+          "id": "teilen",
+          "type": "text",
+          "data": {
+            "title": "Sharing and backups",
+            "body": "A picture or backup leaves the app only when you share or export it (Settings, Manage data, Export backup), and goes where you send it. You are responsible for the safekeeping of exported files."
+          }
+        },
+        {
+          "id": "loeschen",
+          "type": "text",
+          "data": {
+            "title": "Deleting",
+            "body": "Delete single coffees or all of them in the app. With iCloud Sync on, they are deleted there too. Deleting the app removes its data from the iPhone, but not from iCloud. To delete everything there, including your machines and grinders, open iCloud storage in the iPhone’s Settings and delete the data of Roastfolio."
+          }
+        },
+        {
+          "id": "nachricht",
+          "type": "text",
+          "data": {
+            "title": "If you write to us",
+            "body": "We use your email address and message only to answer you, and delete them when they are no longer needed. Our email provider processes them for us. The legal basis is Art. 6(1)(f) GDPR: our interest in answering you."
+          }
+        },
+        {
+          "id": "webseite",
+          "type": "text",
+          "data": {
+            "title": "This website",
+            "body": "No cookies, no tracking, and the site runs no scripts. A hosting provider delivers the pages for us. To do so, it processes connection data such as your IP address, the time, the page requested and your browser, and keeps it in log files for security reasons. The legal basis is Art. 6(1)(f) GDPR: our interest in a website that works and is safe."
+          }
+        },
+        {
+          "id": "rechte",
+          "type": "text",
+          "data": {
+            "title": "Your rights",
+            "body": "You can ask what we hold about you, get a copy, and have it corrected, deleted or restricted. You can object to its use. You can also complain to a data protection authority. We make no automated decisions about you. We cannot look up, change or delete what is in the app, because we never receive it. You can do that yourself in the app."
+          }
+        },
+        {
+          "id": "kinder",
+          "type": "text",
+          "data": {
+            "title": "Children",
+            "body": "We receive no data from the app, so none from children either."
+          }
+        },
+        {
+          "id": "aenderungen",
+          "type": "text",
+          "data": {
+            "title": "Changes",
+            "body": "If the app starts to handle data differently, we update this page first. Last changed: 30 December 2026."
+          }
+        },
+        {
+          "id": "verantwortlich",
+          "type": "text",
+          "data": {
+            "title": "Who is responsible",
+            "body": "Linus and Jens Kleesiek"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "legal",
+      "title": "Legal",
+      "description": "Legal: Roastfolio",
+      "blocks": [
+        {
+          "id": "rechtliches",
+          "type": "hero",
+          "data": {
+            "title": "Legal"
+          }
+        },
+        {
+          "id": "kontakt",
+          "type": "text",
+          "data": {
+            "title": "Contact",
+            "body": "Linus and Jens Kleesiek"
+          }
+        },
+        {
+          "id": "urheber",
+          "type": "text",
+          "data": {
+            "title": "Copyright",
+            "body": "© 2026 Linus and Jens Kleesiek. All rights reserved. Your coffees, photos and notes belong to you."
+          }
+        },
+        {
+          "id": "haftung",
+          "type": "text",
+          "data": {
+            "title": "Liability",
+            "body": "Roastfolio is free, and we make it with care. Still, something can go wrong. We cannot promise that the app always works or that nothing ever gets lost, so export a backup now and then (Settings, Manage data, Export backup). You are responsible for your data.\n\nThe numbers in the app are notes, not instructions. For your machine and your grinder, follow what the manufacturer says.\n\nAs far as the law allows, we are not liable for damage caused by using the app, for example lost data or a broken machine. iCloud Sync is provided by Apple and depends on your device and account settings.\n\nThis does not apply to damage we cause on purpose or through gross negligence, to injury to life, body or health, or where the law says we must be liable."
+          }
+        },
+        {
+          "id": "marken",
+          "type": "text",
+          "data": {
+            "title": "Trademarks",
+            "body": "Apple, iPhone, iCloud and App Store are trademarks of Apple Inc., registered in the U.S. and other countries."
+          }
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "dd50f046-bdac-4e98-8019-a75767532f81": {
+      "width": 3840,
+      "height": 1646,
+      "variants": [
+        480,
+        960,
+        1600
+      ],
+      "alt_default": "Steam rising from an espresso cup forms the word Roastfolio"
+    },
+    "3b3596cb-bf6c-45e7-9165-caed9bf0fe75": {
+      "width": 960,
+      "height": 809,
+      "variants": [
+        480,
+        960
+      ],
+      "alt_default": "A cup of espresso with crema on its saucer"
+    },
+    "52072faf-710f-4eb1-8650-2e52f5cd3b98": {
+      "width": 980,
+      "height": 2000,
+      "variants": [
+        480,
+        960
+      ],
+      "alt_default": "Roastfolio on iPhone: a shelf of coffee bags, each with its photo and grind setting"
+    },
+    "e46f5be6-18c9-4212-866d-b005e0ed3729": {
+      "width": 980,
+      "height": 2000,
+      "variants": [
+        480,
+        960
+      ],
+      "alt_default": "Roastfolio on iPhone: one coffee with grind 2.4, dose 18 g, 25 seconds and brewing factor 2.5"
+    },
+    "a3f935b1-c379-41db-9bee-2dde50e703e8": {
+      "width": 980,
+      "height": 2000,
+      "variants": [
+        480,
+        960
+      ],
+      "alt_default": "Roastfolio on iPhone: a loupe over coffee grounds sets the grind to 2.4"
+    },
+    "12d66b65-bd08-4b36-b45c-12cc26bdb7e6": {
+      "width": 980,
+      "height": 2000,
+      "variants": [
+        480,
+        960
+      ],
+      "alt_default": "Roastfolio on iPhone: a portafilter filled with 18 grams of coffee"
+    },
+    "44abb1d2-5071-4426-a5a6-388119de298e": {
+      "width": 980,
+      "height": 2000,
+      "variants": [
+        480,
+        960
+      ],
+      "alt_default": "Roastfolio on iPhone: a stopwatch set to 25 seconds"
+    },
+    "72285327-ea35-49ce-ac73-62f94bc28c80": {
+      "width": 980,
+      "height": 2000,
+      "variants": [
+        480,
+        960
+      ],
+      "alt_default": "Roastfolio on iPhone: a glass filled with 45 grams of espresso"
+    },
+    "81fc9125-61bb-427d-87d8-93a090ba4aac": {
+      "width": 980,
+      "height": 2000,
+      "variants": [
+        480,
+        960
+      ],
+      "alt_default": "Roastfolio on iPhone: a rating of five beans and a field for tasting notes"
+    }
+  }
+}

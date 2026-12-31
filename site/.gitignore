@@ -1,0 +1,8 @@
+node_modules/
+.next/
+out/
+.DS_Store
+.env
+.env.*
+# The folder above ignores public/; here it holds the pictures.
+!/public/

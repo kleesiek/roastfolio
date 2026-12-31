@@ -1,0 +1,19 @@
+{
+  "name": "roastfolio-site",
+  "private": true,
+  "type": "module",
+  "description": "The Roastfolio website: Next.js static export, texts in content/content.json.",
+  "scripts": {
+    "build": "NEXT_TELEMETRY_DISABLED=1 next build",
+    "postbuild": "node scripts/postbuild.mjs",
+    "dev": "NEXT_TELEMETRY_DISABLED=1 next dev"
+  },
+  "engines": {
+    "node": ">=20.9"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
