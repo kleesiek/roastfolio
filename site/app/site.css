@@ -101,10 +101,8 @@ address { font-style: normal; }
 .foot { position: relative; margin-top: -1px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem var(--s-gap); padding: 2rem max(var(--s-edge), (100% - var(--w-page)) / 2); color: var(--c-cream-quiet); background: var(--c-deep); font-size: var(--t-small); }
 .foot p { margin: 0; }
 .foot ul { display: flex; flex-wrap: wrap; gap: 0 var(--s-gap); margin: 0; padding: 0; list-style: none; }
-.foot a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--c-cream); }
-.foot a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
-/* After „Contact“ (the write-to-us part is the target) „Help“ is not marked as where you are. */
-body:has(#schreiben:target) .foot a[aria-current] { text-decoration-thickness: auto; }
+/* Footer links are never underlined, also not the page you are on. */
+.foot a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--c-cream); text-decoration: none; }
 .to-top svg { display: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Not a button: the app's own icon with the words beside it. */
@@ -503,8 +501,7 @@ body:has(#schreiben:target) .foot a[aria-current] { text-decoration-thickness: a
   .foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem var(--s-gap); padding: 1.5rem var(--s-edge); }
   .foot nav { grid-column: 1; grid-row: 1; }
   .foot ul { column-gap: min(var(--s-gap), 10vw - 1.25rem); }
-  .foot nav a { text-decoration: none; font-weight: 600; }
-  body:has(#schreiben:target) .foot nav a[aria-current] { text-decoration: none; }
+  .foot nav a { font-weight: 600; }
   .to-top { grid-column: 2; grid-row: 1; }
   .to-top a { justify-content: center; width: 2.75rem; border: 1.5px solid var(--c-foot-rule); border-radius: 50%; }
   .to-top svg { display: block; }
