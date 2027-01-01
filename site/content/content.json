@@ -31,7 +31,8 @@
             },
             "button": {
               "label": "Download on the App Store",
-              "href": "https://apps.apple.com/app/roastfolio-coffee-log/id6852201278"
+              "href": "https://apps.apple.com/app/roastfolio-coffee-log/id6852201278",
+              "badge": "/app-store-badge.svg"
             }
           }
         },
@@ -203,7 +204,8 @@
             },
             "button": {
               "label": "Download on the App Store",
-              "href": "https://apps.apple.com/app/roastfolio-coffee-log/id6852201278"
+              "href": "https://apps.apple.com/app/roastfolio-coffee-log/id6852201278",
+              "badge": "/app-store-badge.svg"
             }
           }
         }

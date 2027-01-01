@@ -105,6 +105,10 @@ address { font-style: normal; }
 .foot a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--c-cream); text-decoration: none; }
 .to-top svg { display: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 
+/* The App Store badge: Apple's artwork as it is; the clear space around it is a quarter of its height. */
+.store { margin: 1.5rem 0 0; }
+.store a { display: inline-block; padding: 0.75rem 0; line-height: 0; }
+.store img { display: block; width: auto; height: 3rem; }
 /* Not a button: the app's own icon with the words beside it. */
 .soon { display: flex; align-items: center; gap: 0.875rem; margin-top: 0.5rem; font-weight: 600; }
 .soon::before { content: ''; flex: none; width: 3rem; height: 3rem; border-radius: 22.5%; background: var(--icon) center / cover; box-shadow: 0 0.375rem 1rem var(--c-app-shadow); }

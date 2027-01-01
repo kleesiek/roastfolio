@@ -58,7 +58,10 @@ function Hero({ id, d, h1, at }) {
         <H {...edit(`${at}.title`)}>{d.title}</H>
         <Text text={d.text} at={`${at}.text`} />
         {has(d.accent) && <p className="soon" data-app={settings.name} style={{ '--icon': `url(${base}/app-icon.png)` }} {...edit(`${at}.accent`)}>{d.accent}</p>}
-        {d.button?.label && d.button?.href && <p><a className="button" href={href(d.button.href)} {...edit(`${at}.button`, 'link')}>{d.button.label}</a></p>}
+        {d.button?.label && d.button?.href && (d.button.badge
+          // Apple's own badge, unchanged (App Store marketing guidelines: black, not recoloured, at least 40 px high).
+          ? <p className="store"><a href={href(d.button.href)} {...edit(`${at}.button`, 'link')}><img src={`${base}${d.button.badge}`} alt={d.button.label} width="144" height="48" /></a></p>
+          : <p><a className="button" href={href(d.button.href)} {...edit(`${at}.button`, 'link')}>{d.button.label}</a></p>)}
       </div>
       {picture ? (
         <div className="picture">
