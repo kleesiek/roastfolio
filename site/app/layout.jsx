@@ -6,6 +6,8 @@ export const metadata = {
   title: settings.name,
   robots: preview ? { index: false, follow: false } : undefined,
   formatDetection: { telephone: false },
+  // Safari on the iPhone shows a small banner to open or get the app.
+  itunes: settings.app_store_id ? { appId: settings.app_store_id } : undefined,
 };
 
 export const viewport = { width: 'device-width', initialScale: 1 };

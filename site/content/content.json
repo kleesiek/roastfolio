@@ -6,7 +6,8 @@
     "owner": {
       "name": "Linus and Jens Kleesiek",
       "email": "barista at roastfolio dot coffee"
-    }
+    },
+    "app_store_id": "6852201278"
   },
   "pages": [
     {
@@ -20,7 +21,6 @@
           "data": {
             "title": "Remember every grind and dose.",
             "text": "New bag of coffee, and you are back to guessing the grind. Or you had this one last spring and loved it, but was it 2.4 or 3.1?\n\nWrite it down in Roastfolio. Next time you buy that coffee, you just look it up.",
-            "accent": "Coming soon to the App Store",
             "image": {
               "asset": "dd50f046-bdac-4e98-8019-a75767532f81",
               "alt": "Steam rising from an espresso cup forms the word Roastfolio",
@@ -28,6 +28,10 @@
                 "x": 50,
                 "y": 100
               }
+            },
+            "button": {
+              "label": "Download on the App Store",
+              "href": "https://apps.apple.com/app/roastfolio-coffee-log/id6852201278"
             }
           }
         },
@@ -189,7 +193,6 @@
           "data": {
             "title": "Roastfolio",
             "text": "No purchases, no subscription, no ads. In grams or ounces, in English and German, for iPhone with iOS 26 or later.",
-            "accent": "Coming soon to the App Store",
             "image": {
               "asset": "3b3596cb-bf6c-45e7-9165-caed9bf0fe75",
               "alt": "A cup of espresso with crema on its saucer",
@@ -197,6 +200,10 @@
                 "x": 50,
                 "y": 50
               }
+            },
+            "button": {
+              "label": "Download on the App Store",
+              "href": "https://apps.apple.com/app/roastfolio-coffee-log/id6852201278"
             }
           }
         }
